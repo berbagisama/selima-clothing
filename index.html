@@ -50,7 +50,10 @@
           <p class="eyebrow">Pilihan untukmu</p>
           <h2 id="shop-title">Koleksi terbaru</h2>
         </div>
-        <span class="product-count" id="product-count" aria-live="polite"></span>
+        <div class="shop-tools">
+          <button class="size-guide-trigger" id="open-size-guide" type="button">Panduan ukuran (cm) <span>↗</span></button>
+          <span class="product-count" id="product-count" aria-live="polite"></span>
+        </div>
       </div>
       <div class="product-grid" id="product-grid" aria-live="polite"></div>
     </section>
@@ -85,6 +88,43 @@
     <div class="footer-links"><a href="#shop">Instagram</a><a href="#shop">Pinterest</a><a href="mailto:dummy@selima.example">Kontak</a></div>
     <p>© 2026 Selima</p>
   </footer>
+
+  <dialog class="store-dialog size-dialog" id="size-dialog" aria-labelledby="size-guide-title">
+    <div class="dialog-header">
+      <div><p class="eyebrow">Temukan ukuran yang pas</p><h2 id="size-guide-title">Panduan ukuran</h2></div>
+      <button class="icon-button" type="button" data-close-dialog="size-dialog" aria-label="Tutup panduan ukuran">×</button>
+    </div>
+    <p class="size-guide-note">Ukuran dalam sentimeter (cm). Ukur tubuh dengan pita ukur tanpa menarik terlalu kencang. Panduan ini bersifat umum; potongan tiap produk dapat berbeda.</p>
+    <section class="size-chart-section" aria-labelledby="women-chart-title">
+      <h3 id="women-chart-title">Pakaian wanita</h3>
+      <div class="table-scroll">
+        <table class="size-chart">
+          <thead><tr><th>Ukuran</th><th>Dada</th><th>Pinggang</th><th>Pinggul</th><th>Bahu</th><th>Panjang atasan*</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">S</th><td>82–86</td><td>64–68</td><td>90–94</td><td>36–38</td><td>58</td></tr>
+            <tr><th scope="row">M</th><td>87–91</td><td>69–73</td><td>95–99</td><td>38–40</td><td>60</td></tr>
+            <tr><th scope="row">L</th><td>92–98</td><td>74–80</td><td>100–106</td><td>40–42</td><td>62</td></tr>
+            <tr><th scope="row">XL</th><td>99–105</td><td>81–87</td><td>107–113</td><td>42–44</td><td>64</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="size-chart-section" aria-labelledby="men-chart-title">
+      <h3 id="men-chart-title">Pakaian pria</h3>
+      <div class="table-scroll">
+        <table class="size-chart">
+          <thead><tr><th>Ukuran</th><th>Dada</th><th>Pinggang</th><th>Pinggul</th><th>Bahu</th><th>Panjang atasan*</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">S</th><td>88–94</td><td>74–80</td><td>90–96</td><td>42–44</td><td>68</td></tr>
+            <tr><th scope="row">M</th><td>95–101</td><td>81–87</td><td>97–103</td><td>44–46</td><td>70</td></tr>
+            <tr><th scope="row">L</th><td>102–108</td><td>88–94</td><td>104–110</td><td>46–48</td><td>72</td></tr>
+            <tr><th scope="row">XL</th><td>109–116</td><td>95–102</td><td>111–118</td><td>48–50</td><td>74</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="size-guide-footnote">*Panjang atasan adalah perkiraan panjang pakaian. Produk aksesori berukuran One Size, kecuali tertulis lain.</p>
+  </dialog>
 
   <dialog class="store-dialog bag-dialog" id="bag-dialog" aria-labelledby="bag-title">
     <div class="dialog-header">
