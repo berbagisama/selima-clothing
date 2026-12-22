@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Selima — pakaian dan aksesori pilihan untuk gaya sehari-hari.">
+  <meta name="theme-color" content="#162d55">
   <title>Selima | Pakaian Modern</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,13 +15,9 @@
   <header class="header">
     <a class="brand" href="#" aria-label="Selima beranda">SELIMA</a>
     <nav class="nav" aria-label="Navigasi utama">
-      <a href="#shop">Belanja</a>
-      <a href="#new">Koleksi baru</a>
-      <a href="#story">Cerita kami</a>
+      <a href="#shop">Belanja</a><a href="#new">Koleksi baru</a><a href="#story">Cerita kami</a>
     </nav>
-    <button class="bag-button" id="open-bag" type="button" aria-label="Buka keranjang belanja">
-      Tas <span id="bag-count" aria-live="polite">0</span>
-    </button>
+    <button class="bag-button" id="open-bag" type="button" aria-label="Buka keranjang belanja">Tas <span id="bag-count" aria-live="polite">0</span></button>
   </header>
 
   <main>
@@ -32,7 +29,7 @@
         <a class="primary-button" href="#shop">Jelajahi koleksi <span>→</span></a>
       </div>
       <div class="hero-image-wrap">
-        <img class="hero-image" data-category="women" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85" alt="Pakaian bernuansa netral untuk musim panas">
+        <img class="hero-image" data-category="women" data-image-seed="hero" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85" alt="Pakaian bernuansa netral untuk musim panas">
         <div class="hero-tag"><span>01</span><p>Bahan ringan<br>Gaya esensial</p></div>
       </div>
     </section>
@@ -46,145 +43,100 @@
 
     <section class="shop" id="shop">
       <div class="section-heading">
-        <div>
-          <p class="eyebrow">Pilihan untukmu</p>
-          <h2 id="shop-title">Koleksi terbaru</h2>
-        </div>
+        <div><p class="eyebrow">Pilihan untukmu</p><h2 id="shop-title">Koleksi terbaru</h2></div>
         <div class="shop-tools">
           <button class="size-guide-trigger" id="open-size-guide" type="button">Panduan ukuran (cm) <span>↗</span></button>
           <span class="product-count" id="product-count" aria-live="polite"></span>
         </div>
       </div>
+      <nav class="subcategory-strip" id="subcategory-strip" aria-label="Pilih subkategori" hidden></nav>
       <div class="product-grid" id="product-grid" aria-live="polite"></div>
     </section>
 
     <section class="story" id="story">
-      <div class="story-image">
-        <img data-category="women" src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1000&q=85" alt="Pakaian ditata di studio modern">
-      </div>
+      <div class="story-image"><img data-category="women" data-image-seed="story" src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1000&q=85" alt="Pakaian ditata di studio modern"></div>
       <div class="story-copy">
-        <p class="eyebrow">Tentang Selima</p>
-        <h2>Pakaian untuk keseharian.</h2>
+        <p class="eyebrow">Tentang Selima</p><h2>Pakaian untuk keseharian.</h2>
         <p>Kami percaya berpakaian seharusnya terasa mudah. Selima menghadirkan pilihan dengan potongan santai, bahan nyaman, dan gaya yang tak lekang waktu.</p>
         <a class="text-link" href="#shop">Lihat koleksi <span>→</span></a>
       </div>
     </section>
 
     <section class="newsletter">
-      <div>
-        <p class="eyebrow">Jangan lewatkan kabar terbaru</p>
-        <h2>Catatan dari Selima</h2>
-      </div>
+      <div><p class="eyebrow">Jangan lewatkan kabar terbaru</p><h2>Catatan dari Selima</h2></div>
       <form id="newsletter-form">
-        <label class="sr-only" for="email">Alamat email</label>
-        <input id="email" type="email" placeholder="Alamat email" required>
+        <label class="sr-only" for="email">Alamat email</label><input id="email" type="email" placeholder="Alamat email" required>
         <button type="submit" aria-label="Berlangganan">→</button>
       </form>
     </section>
   </main>
 
-  <footer>
-    <a class="brand brand-footer" href="#">SELIMA</a>
-    <div class="footer-links"><a href="#shop">Instagram</a><a href="#shop">Pinterest</a><a href="mailto:dummy@selima.example">Kontak</a></div>
-    <p>© 2026 Selima</p>
+  <footer class="site-footer" id="footer">
+    <div class="footer-main">
+      <section class="footer-brand">
+        <a class="brand" href="#">SeLiMa</a>
+        <p>Marketplace preloved mahasiswa. Hemat, unik, dan mengurangi limbah.</p>
+        <span class="demo-tag">Contoh toko · informasi dummy</span>
+      </section>
+      <nav class="footer-column" aria-label="Belanja">
+        <h2>Belanja</h2><a href="#shop" data-footer-category="all">Semua produk</a>
+        <a href="#shop" data-footer-category="women">Wanita</a><a href="#shop" data-footer-category="men">Pria</a>
+        <a href="#shop" data-footer-category="accessories">Aksesori</a><a href="#shop">Baru masuk</a>
+        <a href="#shop">Terlaris</a><a href="#shop">Bundling</a><a href="#shop">Sale</a>
+      </nav>
+      <nav class="footer-column" aria-label="Bantuan">
+        <h2>Bantuan</h2><button type="button" data-open-size-guide>Panduan grade &amp; ukuran</button>
+        <a href="#payment-info">Pembayaran</a><a href="#shipping-info">Pengiriman</a>
+        <a href="#bag-dialog" id="footer-orders">Pesanan saya (demo)</a><a href="#terms-info">Syarat &amp; ketentuan</a>
+      </nav>
+      <section class="footer-column footer-contact" id="footer-social">
+        <h2>Hubungi</h2><p>WhatsApp: <span class="dummy-contact">+62 812-0000-0000 (dummy)</span></p>
+        <p>Telepon: <span class="dummy-contact">+62 21-0000-0000 (dummy)</span></p>
+        <p>Instagram: <a href="https://instagram.com/selima.demo" target="_blank" rel="noreferrer">@selima.demo (dummy)</a></p>
+        <p>TikTok: <a href="https://tiktok.com/@selima.demo" target="_blank" rel="noreferrer">@selima.demo (dummy)</a></p>
+        <p>Email: <a href="mailto:halo@selima.example">halo@selima.example (dummy)</a></p>
+      </section>
+    </div>
+    <div class="footer-accordions">
+      <details id="terms-info"><summary>Terms &amp; Conditions</summary><p>Website ini merupakan demo katalog. Harga, produk, nomor kontak, akun sosial, checkout, dan QRIS hanya contoh; tidak ada pesanan atau pembayaran sungguhan.</p></details>
+      <details id="payment-info"><summary>Payment Method</summary><p>Contoh metode: QRIS dummy, transfer bank simulasi, dan COD simulasi. QRIS pada website tidak dapat dipindai atau digunakan untuk transaksi.</p></details>
+      <details id="shipping-info"><summary>Shipment Method</summary><p>Contoh pengiriman: kurir reguler, kurir ekspres, atau ambil sendiri. Pilihan ini hanya informasi demo dan tidak membuat pengiriman nyata.</p></details>
+      <details><summary>About Us</summary><p>Selima adalah contoh toko pakaian dan aksesori untuk memperlihatkan pengalaman belanja online.</p></details>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Selima · Demo</span><span>Instagram · TikTok · WhatsApp (semua akun dan nomor dummy)</span></div>
   </footer>
 
   <dialog class="store-dialog size-dialog" id="size-dialog" aria-labelledby="size-guide-title">
-    <div class="dialog-header">
-      <div><p class="eyebrow">Temukan ukuran yang pas</p><h2 id="size-guide-title">Panduan ukuran</h2></div>
-      <button class="icon-button" type="button" data-close-dialog="size-dialog" aria-label="Tutup panduan ukuran">×</button>
-    </div>
-    <p class="size-guide-note">Ukuran dalam sentimeter (cm). Ukur tubuh dengan pita ukur tanpa menarik terlalu kencang. Panduan ini bersifat umum; potongan tiap produk dapat berbeda.</p>
-    <section class="size-chart-section" aria-labelledby="women-chart-title">
-      <h3 id="women-chart-title">Pakaian wanita</h3>
-      <div class="table-scroll">
-        <table class="size-chart">
-          <thead><tr><th>Ukuran</th><th>Dada</th><th>Pinggang</th><th>Pinggul</th><th>Bahu</th><th>Panjang atasan*</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">S</th><td>82–86</td><td>64–68</td><td>90–94</td><td>36–38</td><td>58</td></tr>
-            <tr><th scope="row">M</th><td>87–91</td><td>69–73</td><td>95–99</td><td>38–40</td><td>60</td></tr>
-            <tr><th scope="row">L</th><td>92–98</td><td>74–80</td><td>100–106</td><td>40–42</td><td>62</td></tr>
-            <tr><th scope="row">XL</th><td>99–105</td><td>81–87</td><td>107–113</td><td>42–44</td><td>64</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-    <section class="size-chart-section" aria-labelledby="men-chart-title">
-      <h3 id="men-chart-title">Pakaian pria</h3>
-      <div class="table-scroll">
-        <table class="size-chart">
-          <thead><tr><th>Ukuran</th><th>Dada</th><th>Pinggang</th><th>Pinggul</th><th>Bahu</th><th>Panjang atasan*</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">S</th><td>88–94</td><td>74–80</td><td>90–96</td><td>42–44</td><td>68</td></tr>
-            <tr><th scope="row">M</th><td>95–101</td><td>81–87</td><td>97–103</td><td>44–46</td><td>70</td></tr>
-            <tr><th scope="row">L</th><td>102–108</td><td>88–94</td><td>104–110</td><td>46–48</td><td>72</td></tr>
-            <tr><th scope="row">XL</th><td>109–116</td><td>95–102</td><td>111–118</td><td>48–50</td><td>74</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <div class="dialog-header"><div><p class="eyebrow">Temukan ukuran yang pas</p><h2 id="size-guide-title">Panduan ukuran</h2></div><button class="icon-button" type="button" data-close-dialog="size-dialog" aria-label="Tutup panduan ukuran">×</button></div>
+    <p class="size-guide-note">Ukuran dalam sentimeter (cm). Ukur tubuh dengan pita ukur tanpa menarik terlalu kencang. Panduan umum; potongan tiap produk dapat berbeda.</p>
+    <section class="size-chart-section" aria-labelledby="women-chart-title"><h3 id="women-chart-title">Pakaian wanita</h3><div class="table-scroll"><table class="size-chart"><thead><tr><th>Ukuran</th><th>Dada</th><th>Pinggang</th><th>Pinggul</th><th>Bahu</th><th>Panjang atasan*</th></tr></thead><tbody><tr><th scope="row">S</th><td>82–86</td><td>64–68</td><td>90–94</td><td>36–38</td><td>58</td></tr><tr><th scope="row">M</th><td>87–91</td><td>69–73</td><td>95–99</td><td>38–40</td><td>60</td></tr><tr><th scope="row">L</th><td>92–98</td><td>74–80</td><td>100–106</td><td>40–42</td><td>62</td></tr><tr><th scope="row">XL</th><td>99–105</td><td>81–87</td><td>107–113</td><td>42–44</td><td>64</td></tr></tbody></table></div></section>
+    <section class="size-chart-section" aria-labelledby="men-chart-title"><h3 id="men-chart-title">Pakaian pria</h3><div class="table-scroll"><table class="size-chart"><thead><tr><th>Ukuran</th><th>Dada</th><th>Pinggang</th><th>Pinggul</th><th>Bahu</th><th>Panjang atasan*</th></tr></thead><tbody><tr><th scope="row">S</th><td>88–94</td><td>74–80</td><td>90–96</td><td>42–44</td><td>68</td></tr><tr><th scope="row">M</th><td>95–101</td><td>81–87</td><td>97–103</td><td>44–46</td><td>70</td></tr><tr><th scope="row">L</th><td>102–108</td><td>88–94</td><td>104–110</td><td>46–48</td><td>72</td></tr><tr><th scope="row">XL</th><td>109–116</td><td>95–102</td><td>111–118</td><td>48–50</td><td>74</td></tr></tbody></table></div></section>
     <p class="size-guide-footnote">*Panjang atasan adalah perkiraan panjang pakaian. Produk aksesori berukuran One Size, kecuali tertulis lain.</p>
   </dialog>
 
   <dialog class="store-dialog bag-dialog" id="bag-dialog" aria-labelledby="bag-title">
-    <div class="dialog-header">
-      <div><p class="eyebrow">Pilihanmu</p><h2 id="bag-title">Tas belanja</h2></div>
-      <button class="icon-button" type="button" data-close-dialog="bag-dialog" aria-label="Tutup keranjang">×</button>
-    </div>
-    <div class="bag-items" id="bag-items"></div>
-    <div class="bag-empty" id="bag-empty">Tas belanjamu masih kosong.<br>Pilih produk yang kamu suka!</div>
-    <div class="bag-footer" id="bag-footer">
-      <div class="subtotal-row"><span>Subtotal</span><strong id="bag-subtotal"></strong></div>
-      <p class="shipping-note">Biaya pengiriman dihitung saat konfirmasi pesanan.</p>
-      <button class="primary-button checkout-button" id="start-checkout" type="button">Lanjut ke pembayaran <span>→</span></button>
-    </div>
+    <div class="dialog-header"><div><p class="eyebrow">Pilihanmu</p><h2 id="bag-title">Tas belanja</h2></div><button class="icon-button" type="button" data-close-dialog="bag-dialog" aria-label="Tutup keranjang">×</button></div>
+    <div class="bag-items" id="bag-items"></div><div class="bag-empty" id="bag-empty">Tas belanjamu masih kosong.<br>Pilih produk yang kamu suka!</div>
+    <div class="bag-footer" id="bag-footer"><div class="subtotal-row"><span>Subtotal</span><strong id="bag-subtotal"></strong></div><p class="shipping-note">Biaya pengiriman dihitung saat konfirmasi pesanan.</p><button class="primary-button checkout-button" id="start-checkout" type="button">Lanjut ke pembayaran <span>→</span></button></div>
   </dialog>
 
   <dialog class="store-dialog checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
-    <div class="dialog-header">
-      <div><p class="eyebrow">Simulasi pesanan</p><h2 id="checkout-title">Pembayaran</h2></div>
-      <button class="icon-button" type="button" data-close-dialog="checkout-dialog" aria-label="Tutup pembayaran">×</button>
-    </div>
-    <form id="checkout-form">
-      <div class="checkout-summary"><span>Ringkasan belanja</span><strong id="checkout-total"></strong></div>
-      <label class="field-label" for="customer-name">Nama</label>
-      <input class="checkout-input" id="customer-name" name="name" autocomplete="name" required placeholder="Nama lengkap">
-      <label class="field-label" for="customer-email">Email</label>
-      <input class="checkout-input" id="customer-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com">
-      <label class="field-label" for="customer-address">Alamat pengiriman</label>
-      <textarea class="checkout-input" id="customer-address" name="address" autocomplete="street-address" required rows="2" placeholder="Alamat lengkap"></textarea>
-      <label class="field-label" for="payment-method">Metode pembayaran</label>
-      <select class="checkout-input" id="payment-method" name="payment" required>
-        <option value="qris">QRIS (contoh / dummy)</option>
-        <option value="bank">Transfer bank (simulasi)</option>
-        <option value="cod">Bayar di tempat / COD (simulasi)</option>
-      </select>
-      <div class="payment-instructions" id="qris-instructions">
-        <strong>Contoh QRIS Selima</strong>
-        <div class="demo-qr-wrap"><div class="demo-qr" id="demo-qr" aria-hidden="true"></div><span class="demo-stamp">DEMO</span></div>
-        <p>QRIS ini hanya ilustrasi, tidak dapat dipindai atau digunakan untuk pembayaran sungguhan.</p>
-      </div>
-      <div class="payment-instructions" id="bank-instructions" hidden>
-        <strong>Contoh transfer bank</strong>
-        <p>Nomor rekening dan instruksi ini hanya simulasi. Jangan kirim uang.</p>
-      </div>
-      <div class="payment-instructions" id="cod-instructions" hidden>
-        <strong>Contoh bayar di tempat</strong>
-        <p>Opsi COD ini hanya simulasi dan tidak membuat pesanan sungguhan.</p>
-      </div>
-      <p class="demo-disclaimer">Demo saja — tidak ada pembayaran atau pesanan nyata yang diproses.</p>
-      <button class="primary-button checkout-button" type="submit">Buat pesanan contoh <span>→</span></button>
+    <div class="dialog-header"><div><p class="eyebrow">Simulasi pesanan</p><h2 id="checkout-title">Pembayaran</h2></div><button class="icon-button" type="button" data-close-dialog="checkout-dialog" aria-label="Tutup pembayaran">×</button></div>
+    <form id="checkout-form"><div class="checkout-summary"><span>Ringkasan belanja</span><strong id="checkout-total"></strong></div>
+      <label class="field-label" for="customer-name">Nama</label><input class="checkout-input" id="customer-name" name="name" autocomplete="name" required placeholder="Nama lengkap">
+      <label class="field-label" for="customer-email">Email</label><input class="checkout-input" id="customer-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com">
+      <label class="field-label" for="customer-address">Alamat pengiriman</label><textarea class="checkout-input" id="customer-address" name="address" autocomplete="street-address" required rows="2" placeholder="Alamat lengkap"></textarea>
+      <label class="field-label" for="payment-method">Metode pembayaran</label><select class="checkout-input" id="payment-method" name="payment" required><option value="qris">QRIS (contoh / dummy)</option><option value="bank">Transfer bank (simulasi)</option><option value="cod">Bayar di tempat / COD (simulasi)</option></select>
+      <div class="payment-instructions" id="qris-instructions"><strong>Contoh QRIS Selima</strong><div class="demo-qr-wrap"><div class="demo-qr" id="demo-qr" aria-hidden="true"></div><span class="demo-stamp">DEMO</span></div><p>QRIS ini hanya ilustrasi, tidak dapat dipindai atau digunakan untuk pembayaran sungguhan.</p></div>
+      <div class="payment-instructions" id="bank-instructions" hidden><strong>Contoh transfer bank</strong><p>Nomor rekening dan instruksi ini hanya simulasi. Jangan kirim uang.</p></div>
+      <div class="payment-instructions" id="cod-instructions" hidden><strong>Contoh bayar di tempat</strong><p>Opsi COD ini hanya simulasi dan tidak membuat pesanan sungguhan.</p></div>
+      <p class="demo-disclaimer">Demo saja — tidak ada pembayaran atau pesanan nyata yang diproses.</p><button class="primary-button checkout-button" type="submit">Buat pesanan contoh <span>→</span></button>
     </form>
-    <div class="order-confirmation" id="order-confirmation" hidden role="status" aria-live="polite">
-      <div class="confirmation-mark">✓</div>
-      <h3>Simulasi selesai!</h3>
-      <p id="confirmation-copy"></p>
-      <p class="demo-disclaimer">Ini hanya contoh tampilan. Tidak ada pembayaran atau pesanan yang dikirim.</p>
-      <button class="primary-button checkout-button" type="button" data-close-dialog="checkout-dialog">Kembali ke toko <span>→</span></button>
-    </div>
+    <div class="order-confirmation" id="order-confirmation" hidden role="status" aria-live="polite"><div class="confirmation-mark">✓</div><h3>Simulasi selesai!</h3><p id="confirmation-copy"></p><p class="demo-disclaimer">Ini hanya contoh tampilan. Tidak ada pembayaran atau pesanan yang dikirim.</p><button class="primary-button checkout-button" type="button" data-close-dialog="checkout-dialog">Kembali ke toko <span>→</span></button></div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="catalog-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
