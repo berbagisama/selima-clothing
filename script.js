@@ -36,11 +36,9 @@ function escapeHtml(value) {
 }
 
 function makeImagePlaceholder(image) {
-  const category = image.dataset.category || 'women';
   const seed = Number(image.dataset.imageSeed) || 1;
   const palette = ['#a58c86', '#66746d', '#9a8068', '#7886a3', '#b08b60', '#7c7188', '#9a9d75'];
   const color = palette[seed % palette.length];
-  const shapeIndex = seed % 4;
   const shapes = [
     '<path d="m245 190-55 45-55 245h110l55-160 55 160h110l-55-245-55-45-55 35z"/>',
     '<path d="m220 190-95 48-40 115 85 35 25-62v210h210V326l25 62 85-35-40-115-95-48-45 38h-70z"/>',
@@ -48,7 +46,7 @@ function makeImagePlaceholder(image) {
     '<path d="M190 210h220l45 55-50 55v190H195V320l-50-55zm45 70v38h130v-38z"/>',
   ];
   const name = escapeHtml(image.alt || 'Produk Selima').replace(/ — foto produk Selima$/, '');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750"><rect width="600" height="750" fill="#e9e5dc"/><circle cx="300" cy="340" r="225" fill="#f3f0e8"/><g fill="${color}" stroke="#171714" stroke-width="8" stroke-linejoin="round">${shapes[shapeIndex]}</g><text x="300" y="605" text-anchor="middle" fill="#171714" font-family="Arial,sans-serif" font-size="20">${name.slice(0, 30)}</text><text x="300" y="650" text-anchor="middle" fill="#66655f" font-family="Arial,sans-serif" font-size="16" letter-spacing="6">SELIMA</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750"><rect width="600" height="750" fill="#e9e5dc"/><circle cx="300" cy="340" r="225" fill="#f3f0e8"/><g fill="${color}" stroke="#171714" stroke-width="8" stroke-linejoin="round">${shapes[seed % shapes.length]}</g><text x="300" y="605" text-anchor="middle" fill="#171714" font-family="Arial,sans-serif" font-size="20">${name.slice(0, 30)}</text><text x="300" y="650" text-anchor="middle" fill="#66655f" font-family="Arial,sans-serif" font-size="16" letter-spacing="6">SELIMA</text></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
@@ -59,8 +57,7 @@ document.addEventListener('error', (event) => {
   if (stage === 'catalog') {
     image.dataset.fallbackStage = 'backup-photo';
     const photos = fallbackPhotos[image.dataset.category] || fallbackPhotos.women;
-    const index = (Number(image.dataset.imageSeed) || 1) % photos.length;
-    image.src = photos[index];
+    image.src = photos[(Number(image.dataset.imageSeed) || 1) % photos.length];
     return;
   }
   if (stage === 'backup-photo') {
@@ -208,20 +205,16 @@ document.querySelector('#bag-items').addEventListener('click', (event) => {
 });
 
 document.querySelectorAll('[data-footer-category]').forEach((link) => link.addEventListener('click', () => {
-  const category = link.dataset.footerCategory;
-  const filter = document.querySelector(`.category-filter[data-category="${category}"]`);
+  const filter = document.querySelector(`.category-filter[data-category="${link.dataset.footerCategory}"]`);
   if (filter) filter.click();
 }));
 document.querySelector('#footer-orders').addEventListener('click', (event) => {
-  event.preventDefault();
-  renderCart();
-  bagDialog.showModal();
+  event.preventDefault(); renderCart(); bagDialog.showModal();
 });
 
 document.querySelector('#start-checkout').addEventListener('click', () => {
   document.querySelector('#checkout-total').textContent = money.format(cartTotal());
-  bagDialog.close();
-  checkoutDialog.showModal();
+  bagDialog.close(); checkoutDialog.showModal();
 });
 document.querySelector('#payment-method').addEventListener('change', (event) => {
   document.querySelector('#qris-instructions').hidden = event.target.value !== 'qris';
@@ -230,9 +223,7 @@ document.querySelector('#payment-method').addEventListener('change', (event) => 
 });
 
 function drawDemoQr() {
-  const grid = document.querySelector('#demo-qr');
-  const size = 21;
-  const cells = [];
+  const grid = document.querySelector('#demo-qr'); const size = 21; const cells = [];
   const inFinder = (x, y, left, top) => x >= left && x < left + 7 && y >= top && y < top + 7;
   const finderOn = (x, y, left, top) => {
     const dx = x - left; const dy = y - top;
@@ -247,15 +238,13 @@ function drawDemoQr() {
 }
 
 document.querySelector('#checkout-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (cart.size === 0) return;
+  event.preventDefault(); if (cart.size === 0) return;
   const name = document.querySelector('#customer-name').value.trim();
   document.querySelector('#confirmation-copy').textContent = `Terima kasih, ${name}. Ini hanya simulasi checkout untuk ${money.format(cartTotal())}.`;
   document.querySelector('#checkout-form').hidden = true;
   document.querySelector('#order-confirmation').hidden = false;
   cart.clear(); renderCart();
 });
-
 document.querySelectorAll('[data-close-dialog]').forEach((button) => button.addEventListener('click', () => {
   document.querySelector(`#${button.dataset.closeDialog}`).close();
 }));
@@ -269,15 +258,11 @@ checkoutDialog.addEventListener('close', () => {
   document.querySelector('#payment-method').dispatchEvent(new Event('change'));
 });
 document.querySelector('#newsletter-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  document.querySelector('#email').value = '';
+  event.preventDefault(); document.querySelector('#email').value = '';
   showToast('Terima kasih sudah berlangganan!');
 });
 
-if (products.length !== 150 || catalogGroups.some((group) => group.items.length !== 10)) {
+if (products.length !== 130 || catalogGroups.length !== 13 || catalogGroups.some((group) => group.items.length !== 10)) {
   throw new Error('Katalog Selima harus memiliki 10 produk di setiap subkategori.');
 }
-drawDemoQr();
-renderSubcategories();
-renderProducts();
-renderCart();
+drawDemoQr(); renderSubcategories(); renderProducts(); renderCart();
