@@ -363,12 +363,34 @@ const paymentMethod = document.querySelector('#payment-method');
 paymentMethod.addEventListener('change', updatePaymentInstructions);
 
 function availablePaymentMethods(settings) {
-  return {
+  const methods = {
     ovo: Boolean(settings?.ovo_number),
     dana: Boolean(settings?.dana_number),
     bank: Boolean(settings?.bank_name && settings?.bank_account_number),
     qris: Boolean(settings?.qris_image_url && /^https:\/\//i.test(settings.qris_image_url)),
   };
+  for (const method of normalizeCustomPaymentMethods(settings?.custom_payment_methods)) {
+    methods[method.id] = Boolean(method.name && method.destination);
+  }
+  return methods;
+}
+
+function normalizeCustomPaymentMethods(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((method) => method
+    && typeof method.id === 'string'
+    && /^custom-[a-zA-Z0-9-]+$/.test(method.id)
+    && typeof method.name === 'string'
+    && typeof method.destination === 'string'
+    && method.name.trim()
+    && method.destination.trim())
+    .map((method) => ({
+      id: method.id,
+      name: method.name,
+      destination: method.destination,
+      account_name: typeof method.account_name === 'string' ? method.account_name : '',
+      instructions: typeof method.instructions === 'string' ? method.instructions : '',
+    }));
 }
 
 function renderPaymentDetails(method) {
@@ -388,6 +410,20 @@ function renderPaymentDetails(method) {
   }
   if (method === 'qris' && availablePaymentMethods(paymentSettings).qris) {
     return `<strong>Scan QRIS${paymentSettings.qris_merchant_name ? ` · ${escapeHtml(paymentSettings.qris_merchant_name)}` : ''}</strong><img class="payment-qr-image" src="${escapeHtml(paymentSettings.qris_image_url)}" alt="QRIS pembayaran Selima">${amount}${note}`;
+  }
+  const customMethod = normalizeCustomPaymentMethods(paymentSettings.custom_payment_methods)
+    .find((item) => item.id === method);
+  if (customMethod && availablePaymentMethods(paymentSettings)[method]) {
+    let destination = `<strong>${escapeHtml(customMethod.destination)}</strong>`;
+    try {
+      const url = new URL(customMethod.destination);
+      if (url.protocol === 'https:') {
+        destination = `<a href="${escapeHtml(url.toString())}" target="_blank" rel="noreferrer">${escapeHtml(customMethod.destination)}</a>`;
+      }
+    } catch {
+      // Non-URL account identifiers remain plain text.
+    }
+    return `<strong>${escapeHtml(customMethod.name)}</strong><p>Tujuan pembayaran: ${destination}</p>${customMethod.account_name ? `<p>Nama pemilik: <strong>${escapeHtml(customMethod.account_name)}</strong></p>` : ''}${customMethod.instructions ? `<p class="custom-payment-note">${escapeHtml(customMethod.instructions)}</p>` : ''}${amount}${note}`;
   }
   return '';
 }
@@ -410,7 +446,16 @@ function updatePaymentOptions() {
     bank: 'Mobile banking / transfer bank',
     qris: 'QRIS',
   };
-  for (const [method, enabled] of Object.entries(available)) {
+  for (const option of paymentMethod.querySelectorAll('[data-custom-payment-option]')) option.remove();
+  for (const method of normalizeCustomPaymentMethods(paymentSettings?.custom_payment_methods)) {
+    const option = document.createElement('option');
+    option.value = method.id;
+    option.dataset.customPaymentOption = '';
+    option.textContent = method.name;
+    option.disabled = !available[method.id];
+    paymentMethod.append(option);
+  }
+  for (const [method, enabled] of Object.entries(available).filter(([name]) => Object.prototype.hasOwnProperty.call(labels, name))) {
     const option = paymentMethod.querySelector(`[data-payment-option="${method}"]`);
     option.disabled = !enabled;
     option.textContent = enabled ? labels[method] : `${labels[method]} — belum diatur penjual`;

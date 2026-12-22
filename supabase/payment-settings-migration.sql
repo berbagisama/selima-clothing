@@ -16,6 +16,7 @@ create table if not exists public.store_settings (
   tiktok_handle text not null default '',
   contact_email text not null default '',
   custom_categories jsonb not null default '[]'::jsonb,
+  custom_payment_methods jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
 
@@ -25,6 +26,7 @@ alter table public.store_settings add column if not exists instagram_handle text
 alter table public.store_settings add column if not exists tiktok_handle text not null default '';
 alter table public.store_settings add column if not exists contact_email text not null default '';
 alter table public.store_settings add column if not exists custom_categories jsonb not null default '[]'::jsonb;
+alter table public.store_settings add column if not exists custom_payment_methods jsonb not null default '[]'::jsonb;
 alter table public.products drop constraint if exists products_category_check;
 
 alter table public.store_settings enable row level security;

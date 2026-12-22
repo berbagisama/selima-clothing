@@ -38,6 +38,8 @@ Untuk proyek yang sudah menjalankan `supabase/schema.sql`, jalankan `supabase/pa
 
 Di editor, isi nomor dan nama akun OVO/DANA, rekening bank, dan/atau unggah gambar QRIS. Untuk QRIS gunakan gambar statis resmi milik merchant (JPG, PNG, atau WebP, maksimal 5 MB). Informasi rekening dan gambar QRIS akan terlihat oleh semua pengunjung toko; jangan masukkan kredensial login, PIN, OTP, atau informasi rahasia. Kontak WhatsApp, telepon, nama akun Instagram/TikTok, dan email juga bisa diubah pada bagian **Kontak toko**.
 
+Pada bagian **Metode pembayaran tambahan**, penjual dapat menambah hingga 20 opsi lain (misalnya LinkAja atau PayPal) dengan detail tujuan dan instruksi pembeli. Opsi ini muncul di checkout selama nama metode dan tujuan diisi; penjual dapat menghapusnya dari editor.
+
 Checkout menampilkan instruksi transfer manual saja. Website belum mencatat pesanan, mengirim notifikasi ke penjual, memverifikasi pembayaran, atau mengurangi stok. Untuk transaksi sungguhan, konfirmasi ketersediaan dan pembayaran secara manual; integrasi payment gateway diperlukan untuk verifikasi otomatis.
 
 ## Menambah produk dan kategori

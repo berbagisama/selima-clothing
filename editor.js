@@ -9,8 +9,10 @@ const categoryFilter = document.querySelector('#category-filter');
 const stockFilter = document.querySelector('#stock-filter');
 const paymentSettingsForm = document.querySelector('#payment-settings-form');
 const contactSettingsForm = document.querySelector('#contact-settings-form');
+const customPaymentForm = document.querySelector('#custom-payment-form');
 let products = [];
 let customCategories = [];
+let customPaymentMethods = [];
 const defaultCategories = [
   { id: 'women', label: 'Wanita' },
   { id: 'men', label: 'Pria' },
@@ -255,11 +257,41 @@ function normalizeCustomCategories(value) {
     .map(({ id, label }) => ({ id, label }));
 }
 
+function normalizeCustomPaymentMethods(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((method) => method
+    && typeof method.id === 'string'
+    && /^custom-[a-zA-Z0-9-]+$/.test(method.id)
+    && typeof method.name === 'string'
+    && typeof method.destination === 'string')
+    .map((method) => ({
+      id: method.id,
+      name: method.name,
+      destination: method.destination,
+      account_name: typeof method.account_name === 'string' ? method.account_name : '',
+      instructions: typeof method.instructions === 'string' ? method.instructions : '',
+    }));
+}
+
+function renderCustomPaymentMethods() {
+  document.querySelector('#custom-payment-list').innerHTML = customPaymentMethods.map((method) => `
+    <li>
+      <div><strong>${escapeHtml(method.name)}</strong><span>${escapeHtml(method.destination)}</span>
+        ${method.account_name ? `<span>${escapeHtml(method.account_name)}</span>` : ''}
+        ${method.instructions ? `<span>${escapeHtml(method.instructions)}</span>` : ''}
+      </div>
+      <button type="button" data-remove-payment-method="${escapeHtml(method.id)}">Hapus</button>
+    </li>
+  `).join('');
+}
+
 function populateStoreSettings(settings = {}) {
   populatePaymentSettings(settings);
   populateContactSettings(settings);
   customCategories = normalizeCustomCategories(settings.custom_categories);
+  customPaymentMethods = normalizeCustomPaymentMethods(settings.custom_payment_methods);
   renderCategoryControls();
+  renderCustomPaymentMethods();
   renderProducts();
 }
 
@@ -319,6 +351,72 @@ contactSettingsForm.addEventListener('submit', async (event) => {
     showMessage('Kontak toko tersimpan dan tampil di bagian Hubungi pada toko.', 'success');
   } catch (error) {
     showMessage(`Kontak toko tidak tersimpan: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+customPaymentForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearMessage();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const data = new FormData(form);
+  const name = String(data.get('name') || '').trim();
+  const destination = String(data.get('destination') || '').trim();
+  if (!name || !destination) {
+    showMessage('Isi nama metode dan detail tujuan pembayaran.');
+    return;
+  }
+  if (customPaymentMethods.length >= 20) {
+    showMessage('Maksimal 20 metode pembayaran tambahan.');
+    return;
+  }
+  if (['ovo', 'dana', 'mobile banking / transfer bank', 'qris'].includes(name.toLocaleLowerCase('id'))
+      || customPaymentMethods.some((method) => method.name.toLocaleLowerCase('id') === name.toLocaleLowerCase('id'))) {
+    showMessage('Nama metode tersebut sudah digunakan.');
+    return;
+  }
+
+  setBusy(button, true, 'Menyimpan…');
+  try {
+    const method = {
+      id: `custom-${crypto.randomUUID()}`,
+      name,
+      destination,
+      account_name: String(data.get('account_name') || '').trim(),
+      instructions: String(data.get('instructions') || '').trim(),
+    };
+    const saved = await backend.savePaymentSettings({
+      custom_payment_methods: [...customPaymentMethods, method],
+    });
+    customPaymentMethods = normalizeCustomPaymentMethods(saved.custom_payment_methods);
+    renderCustomPaymentMethods();
+    form.reset();
+    showMessage(`Metode pembayaran “${name}” berhasil ditambahkan.`, 'success');
+  } catch (error) {
+    showMessage(`Metode pembayaran tidak tersimpan: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+document.querySelector('#custom-payment-list').addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-remove-payment-method]');
+  if (!button) return;
+  const methodId = button.dataset.removePaymentMethod;
+  const method = customPaymentMethods.find((item) => item.id === methodId);
+  if (!method || !window.confirm(`Hapus metode pembayaran “${method.name}”?`)) return;
+  clearMessage();
+  setBusy(button, true, 'Menghapus…');
+  try {
+    const nextMethods = customPaymentMethods.filter((item) => item.id !== methodId);
+    const saved = await backend.savePaymentSettings({ custom_payment_methods: nextMethods });
+    customPaymentMethods = normalizeCustomPaymentMethods(saved.custom_payment_methods);
+    renderCustomPaymentMethods();
+    showMessage(`Metode pembayaran “${method.name}” dihapus.`, 'success');
+  } catch (error) {
+    showMessage(`Metode pembayaran tidak dihapus: ${error.message}`);
   } finally {
     setBusy(button, false);
   }

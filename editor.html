@@ -99,6 +99,21 @@
         </form>
       </section>
 
+      <section class="custom-payment-panel" aria-labelledby="custom-payment-title">
+        <h2 id="custom-payment-title">Metode pembayaran tambahan</h2>
+        <p>Tambahkan metode lain yang ingin ditawarkan. Nama dan detail tujuan akan terlihat publik pada checkout pembeli.</p>
+        <form id="custom-payment-form">
+          <div class="custom-payment-fields">
+            <label>Nama metode<input name="name" maxlength="60" required placeholder="Contoh: LinkAja"></label>
+            <label>Nomor akun, rekening, atau link pembayaran<input name="destination" maxlength="180" required placeholder="Nomor tujuan atau https://…"></label>
+            <label>Nama pemilik akun (opsional)<input name="account_name" maxlength="120"></label>
+            <label class="custom-payment-instructions">Instruksi untuk pembeli (opsional)<textarea name="instructions" maxlength="300" rows="3" placeholder="Contoh: gunakan berita transfer SELIMA."></textarea></label>
+          </div>
+          <div class="form-actions"><button class="primary-button compact-button" type="submit">Tambah metode</button></div>
+        </form>
+        <ul class="custom-payment-list" id="custom-payment-list"></ul>
+      </section>
+
       <section class="contact-settings-panel" aria-labelledby="contact-settings-title">
         <h2 id="contact-settings-title">Kontak toko</h2>
         <p>Kontak yang diisi akan tampil di bagian Hubungi pada toko pembeli.</p>

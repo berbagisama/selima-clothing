@@ -58,6 +58,7 @@ create table if not exists public.store_settings (
   tiktok_handle text not null default '',
   contact_email text not null default '',
   custom_categories jsonb not null default '[]'::jsonb,
+  custom_payment_methods jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
 
