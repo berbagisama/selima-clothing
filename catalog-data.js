@@ -42,6 +42,7 @@ const catalogGroups = [
 
 const selimaProducts = catalogGroups.flatMap((group, groupIndex) => group.items.map(([name, price], itemIndex) => {
   const number = groupIndex * 10 + itemIndex + 1;
+  const categoryOffset = group.category === 'men' ? 1 : group.category === 'accessories' ? 2 : 0;
   return {
     id: `${group.category}-${group.subcategory}-${itemIndex + 1}`,
     name,
@@ -49,7 +50,7 @@ const selimaProducts = catalogGroups.flatMap((group, groupIndex) => group.items.
     subcategory: group.subcategory,
     subcategoryLabel: group.label,
     price,
-    imageSeed: number,
+    imageSeed: number + categoryOffset,
     alt: `Ilustrasi ${name}`,
     badge: number % 13 === 0 ? 'Baru' : '',
   };
