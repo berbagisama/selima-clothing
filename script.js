@@ -1,6 +1,9 @@
 let products = window.selimaProducts;
-const categoryNames = { all: 'Semua produk', women: 'Koleksi wanita', men: 'Koleksi pria', accessories: 'Aksesori' };
-const categoryLabels = { women: 'Wanita', men: 'Pria', accessories: 'Aksesori' };
+const baseCategoryNames = { all: 'Semua produk', women: 'Koleksi wanita', men: 'Koleksi pria', accessories: 'Aksesori' };
+const baseCategoryLabels = { women: 'Wanita', men: 'Pria', accessories: 'Aksesori' };
+let categoryNames = { ...baseCategoryNames };
+let categoryLabels = { ...baseCategoryLabels };
+let customCategories = [];
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const cart = new Map();
 const productGrid = document.querySelector('#product-grid');
@@ -130,6 +133,66 @@ function showToast(message) {
   showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 2200);
 }
 
+function updateCustomCategories(value) {
+  customCategories = Array.isArray(value)
+    ? value.filter((category) => category && typeof category.id === 'string' && typeof category.label === 'string')
+      .map(({ id, label }) => ({ id, label }))
+    : [];
+  categoryNames = { ...baseCategoryNames };
+  categoryLabels = { ...baseCategoryLabels };
+  for (const category of customCategories) {
+    categoryNames[category.id] = category.label;
+    categoryLabels[category.id] = category.label;
+  }
+  renderCategoryStrip();
+}
+
+function renderCategoryStrip() {
+  const strip = document.querySelector('.category-strip');
+  strip.querySelectorAll('[data-custom-category]').forEach((button) => button.remove());
+  for (const category of customCategories) {
+    const button = document.createElement('button');
+    button.className = 'category-filter';
+    button.type = 'button';
+    button.dataset.category = category.id;
+    button.dataset.customCategory = '';
+    button.setAttribute('aria-pressed', 'false');
+    const label = document.createElement('span');
+    label.textContent = '→';
+    button.append(document.createTextNode(category.label), label);
+    strip.append(button);
+  }
+}
+
+function renderStoreContacts(settings) {
+  if (!settings) return;
+  const setContact = (rowName, linkId, label, href) => {
+    const row = document.querySelector(`[data-store-contact="${rowName}"]`);
+    const link = document.querySelector(`#${linkId}`);
+    link.textContent = label;
+    if (href) link.href = href;
+    else link.removeAttribute('href');
+    row.hidden = !label;
+  };
+  const whatsapp = String(settings.whatsapp_number || '').trim();
+  const whatsappDigits = whatsapp.replace(/\D/g, '');
+  const phone = String(settings.phone_number || '').trim();
+  const phoneDigits = phone.replace(/\D/g, '');
+  const instagram = String(settings.instagram_handle || '').trim().replace(/^@/, '');
+  const tiktok = String(settings.tiktok_handle || '').trim().replace(/^@/, '');
+  const email = String(settings.contact_email || '').trim();
+  setContact('whatsapp', 'contact-whatsapp', whatsapp,
+    /^\d{8,15}$/.test(whatsappDigits) ? `https://wa.me/${whatsappDigits}` : '');
+  setContact('phone', 'contact-phone', phone,
+    /^\d{6,15}$/.test(phoneDigits) ? `tel:${phoneDigits}` : '');
+  setContact('instagram', 'contact-instagram', instagram ? `@${instagram}` : '',
+    instagram ? `https://instagram.com/${encodeURIComponent(instagram)}` : '');
+  setContact('tiktok', 'contact-tiktok', tiktok ? `@${tiktok}` : '',
+    tiktok ? `https://tiktok.com/@${encodeURIComponent(tiktok)}` : '');
+  setContact('email', 'contact-email', email,
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? `mailto:${email}` : '');
+}
+
 function getVisibleProducts() {
   return products.filter((product) => (activeCategory === 'all' || product.category === activeCategory)
     && (activeSubcategory === 'all' || product.subcategory === activeSubcategory));
@@ -155,8 +218,8 @@ function renderSubcategories() {
 function renderProducts() {
   const visible = getVisibleProducts();
   document.querySelector('#shop-title').textContent = activeSubcategory === 'all'
-    ? categoryNames[activeCategory]
-    : products.find((product) => product.subcategory === activeSubcategory)?.subcategoryLabel || categoryNames[activeCategory];
+    ? categoryNames[activeCategory] || activeCategory
+    : products.find((product) => product.subcategory === activeSubcategory)?.subcategoryLabel || categoryNames[activeCategory] || activeCategory;
   document.querySelector('#product-count').textContent = `${visible.length} produk`;
   productGrid.innerHTML = visible.map((product) => `
     <article class="product-card${isOutOfStock(product) ? ' product-out-of-stock' : ''}">
@@ -177,7 +240,7 @@ function renderProducts() {
              </select><button class="inline-size-guide" type="button" data-open-size-guide>Bantuan ukuran</button>`}
       </div>
       ${product.description ? `<p class="product-subcategory">${escapeHtml(product.description)}</p>` : ''}
-      <p class="product-subcategory">${escapeHtml(categoryLabels[product.category])} · ${escapeHtml(product.subcategoryLabel)}
+      <p class="product-subcategory">${escapeHtml(categoryLabels[product.category] || product.category)} · ${escapeHtml(product.subcategoryLabel)}
         ${product.stockQuantity !== undefined ? ` · Sisa ${product.stockQuantity}` : ''}</p>
     </article>
   `).join('');
@@ -440,12 +503,17 @@ async function loadPaymentSettings() {
     }
     paymentSettings = await window.SelimaBackend.getPaymentSettings();
     paymentSettingsLoaded = true;
+    updateCustomCategories(paymentSettings?.custom_categories);
+    renderStoreContacts(paymentSettings);
+    renderSubcategories();
+    renderProducts();
     emptyState.textContent = Object.values(availablePaymentMethods(paymentSettings)).some(Boolean)
       ? 'Pilih cara pembayaran. Pastikan stok dan total biaya dengan penjual sebelum mentransfer.'
       : 'Penjual belum mengatur metode pembayaran. Silakan hubungi penjual.';
   } catch (error) {
     paymentSettings = null;
     paymentSettingsLoaded = true;
+    updateCustomCategories([]);
     emptyState.textContent = /store_settings|schema cache/i.test(error.message)
       ? 'Metode pembayaran toko belum disiapkan. Penjual perlu menyelesaikan konfigurasi pembayaran sebelum checkout. Jangan transfer sebelum metode tampil di sini.'
       : 'Metode pembayaran toko tidak dapat dimuat. Silakan coba lagi nanti atau hubungi penjual sebelum membayar.';
@@ -456,4 +524,4 @@ async function loadPaymentSettings() {
 if (products.length !== 130 || catalogGroups.length !== 13 || catalogGroups.some((group) => group.items.length !== 10)) {
   throw new Error('Katalog Selima harus memiliki 10 produk di setiap subkategori.');
 }
-renderCart(); renderSubcategories(); renderProducts(); loadLiveCatalog(); loadPaymentSettings();
+renderCart(); renderSubcategories(); renderProducts(); loadPaymentSettings().then(loadLiveCatalog);

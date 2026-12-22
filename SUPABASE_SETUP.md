@@ -34,8 +34,12 @@ Editor dapat mengubah nama, kategori, deskripsi, harga, foto, label, jumlah stok
 
 ## Tujuan pembayaran
 
-Untuk proyek yang sudah menjalankan `supabase/schema.sql`, jalankan satu kali `supabase/payment-settings-migration.sql` di Supabase SQL Editor. Migration ini membuat satu baris pengaturan pembayaran dan RLS: semua orang dapat membaca rekening/QR yang dipublikasikan di checkout, tetapi hanya akun `seller` dapat menyimpan pengaturan.
+Untuk proyek yang sudah menjalankan `supabase/schema.sql`, jalankan `supabase/payment-settings-migration.sql` di Supabase SQL Editor. Migration ini aman dijalankan ulang, membuat atau melengkapi tabel pengaturan toko, menyiapkan RLS, dan mengizinkan kategori produk khusus. Pengunjung dapat membaca kontak serta rekening/QR yang dipublikasikan, tetapi hanya akun `seller` yang dapat mengubahnya.
 
-Di editor, isi nomor dan nama akun OVO/DANA, rekening bank, dan/atau unggah gambar QRIS. Untuk QRIS gunakan gambar statis resmi milik merchant (JPG, PNG, atau WebP, maksimal 5 MB). Informasi rekening dan gambar QRIS akan terlihat oleh semua pengunjung toko; jangan masukkan kredensial login, PIN, OTP, atau informasi rahasia. Setelah tersimpan, pembeli melihat metode yang sudah dikonfigurasi dan jumlah transfer dari keranjang.
+Di editor, isi nomor dan nama akun OVO/DANA, rekening bank, dan/atau unggah gambar QRIS. Untuk QRIS gunakan gambar statis resmi milik merchant (JPG, PNG, atau WebP, maksimal 5 MB). Informasi rekening dan gambar QRIS akan terlihat oleh semua pengunjung toko; jangan masukkan kredensial login, PIN, OTP, atau informasi rahasia. Kontak WhatsApp, telepon, nama akun Instagram/TikTok, dan email juga bisa diubah pada bagian **Kontak toko**.
 
 Checkout menampilkan instruksi transfer manual saja. Website belum mencatat pesanan, mengirim notifikasi ke penjual, memverifikasi pembayaran, atau mengurangi stok. Untuk transaksi sungguhan, konfirmasi ketersediaan dan pembayaran secara manual; integrasi payment gateway diperlukan untuk verifikasi otomatis.
+
+## Menambah produk dan kategori
+
+Gunakan **Tambah produk** untuk menambahkan outfit, lalu pilih kategori yang sudah ada atau buat kategori baru pada **Kategori toko**. Masukkan subkategori baru atau yang sudah ada pada formulir produk. Penambahan kategori tidak mengubah produk dan kategori yang telah tersimpan.

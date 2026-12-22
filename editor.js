@@ -8,7 +8,14 @@ const productSearch = document.querySelector('#product-search');
 const categoryFilter = document.querySelector('#category-filter');
 const stockFilter = document.querySelector('#stock-filter');
 const paymentSettingsForm = document.querySelector('#payment-settings-form');
+const contactSettingsForm = document.querySelector('#contact-settings-form');
 let products = [];
+let customCategories = [];
+const defaultCategories = [
+  { id: 'women', label: 'Wanita' },
+  { id: 'men', label: 'Pria' },
+  { id: 'accessories', label: 'Aksesori' },
+];
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -52,6 +59,38 @@ function productStatus(product) {
   return { text: `Tersedia · ${product.stock_quantity}`, className: '' };
 }
 
+function getCategories(selectedId = '') {
+  const categories = [...defaultCategories, ...customCategories];
+  if (selectedId && !categories.some((category) => category.id === selectedId)) {
+    categories.push({ id: selectedId, label: selectedId });
+  }
+  return categories;
+}
+
+function renderCategoryControls() {
+  const selectedFilter = categoryFilter.value || 'all';
+  categoryFilter.innerHTML = '<option value="all">Semua kategori</option>' + getCategories()
+    .map((category) => `<option value="${escapeHtml(category.id)}">${escapeHtml(category.label)}</option>`).join('');
+  if ([...categoryFilter.options].some((option) => option.value === selectedFilter)) categoryFilter.value = selectedFilter;
+
+  const newProductCategory = document.querySelector('#new-product-category');
+  const selectedNewCategory = newProductCategory.value;
+  newProductCategory.innerHTML = getCategories()
+    .map((category) => `<option value="${escapeHtml(category.id)}">${escapeHtml(category.label)}</option>`).join('');
+  if ([...newProductCategory.options].some((option) => option.value === selectedNewCategory)) {
+    newProductCategory.value = selectedNewCategory;
+  }
+
+  document.querySelector('#custom-category-list').innerHTML = getCategories()
+    .map((category) => `<li>${escapeHtml(category.label)}</li>`).join('');
+}
+
+function categorySelectOptions(selectedId) {
+  return getCategories(selectedId).map((category) => `
+    <option value="${escapeHtml(category.id)}" ${category.id === selectedId ? 'selected' : ''}>${escapeHtml(category.label)}</option>
+  `).join('');
+}
+
 function renderProducts() {
   const search = productSearch.value.trim().toLocaleLowerCase('id');
   const category = categoryFilter.value;
@@ -93,13 +132,9 @@ function renderProducts() {
               <label>Nama produk<input name="name" maxlength="120" required value="${escapeHtml(product.name)}"></label>
               <label>Harga (Rp)<input name="price" type="number" min="0" step="1000" required value="${escapeHtml(product.price)}"></label>
               <label>Sisa stok<input name="stock_quantity" type="number" min="0" step="1" required value="${escapeHtml(product.stock_quantity)}"></label>
-              <label>Kategori<select name="category">
-                <option value="women" ${product.category === 'women' ? 'selected' : ''}>Wanita</option>
-                <option value="men" ${product.category === 'men' ? 'selected' : ''}>Pria</option>
-                <option value="accessories" ${product.category === 'accessories' ? 'selected' : ''}>Aksesori</option>
-              </select></label>
+              <label>Kategori<select name="category">${categorySelectOptions(product.category)}</select></label>
               <label>Subkategori<input name="subcategory" maxlength="50" required value="${escapeHtml(product.subcategory)}"></label>
-              <label>Label kategori<input name="subcategory_label" maxlength="50" required value="${escapeHtml(product.subcategory_label)}"></label>
+              <label>Label subkategori<input name="subcategory_label" maxlength="50" required value="${escapeHtml(product.subcategory_label)}"></label>
               <label class="wide">Deskripsi<textarea name="description" maxlength="500">${escapeHtml(product.description)}</textarea></label>
               <label class="wide">Teks alternatif foto<input name="alt" maxlength="180" value="${escapeHtml(product.alt || '')}"></label>
               <label>Label produk<input name="badge" maxlength="30" value="${escapeHtml(product.badge || '')}" placeholder="contoh: Baru"></label>
@@ -120,6 +155,7 @@ function renderProducts() {
 async function loadProducts() {
   products = await backend.getProducts();
   document.querySelector('#import-catalog').hidden = products.length > 0;
+  renderCategoryControls();
   renderProducts();
 }
 
@@ -134,7 +170,7 @@ async function enterDashboard(session) {
   try {
     await loadPaymentSettings();
   } catch (error) {
-    populatePaymentSettings();
+    populateStoreSettings();
     document.querySelector('#payment-migration-help').hidden = false;
     showMessage(`Pengaturan pembayaran belum siap: ${error.message}`);
   }
@@ -205,9 +241,31 @@ function populatePaymentSettings(settings = {}) {
   showQrisPreview(settings.qris_image_url || '');
 }
 
+function populateContactSettings(settings = {}) {
+  for (const field of contactSettingsForm.elements) {
+    if (field.name) field.value = settings[field.name] || '';
+  }
+}
+
+function normalizeCustomCategories(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((category) => category
+    && typeof category.id === 'string'
+    && typeof category.label === 'string')
+    .map(({ id, label }) => ({ id, label }));
+}
+
+function populateStoreSettings(settings = {}) {
+  populatePaymentSettings(settings);
+  populateContactSettings(settings);
+  customCategories = normalizeCustomCategories(settings.custom_categories);
+  renderCategoryControls();
+  renderProducts();
+}
+
 async function loadPaymentSettings() {
   const settings = await backend.getPaymentSettings();
-  populatePaymentSettings(settings || {});
+  populateStoreSettings(settings || {});
 }
 
 function readPaymentSettingsForm() {
@@ -237,10 +295,60 @@ paymentSettingsForm.addEventListener('submit', async (event) => {
   setBusy(button, true, 'Menyimpan…');
   try {
     const saved = await backend.savePaymentSettings(readPaymentSettingsForm());
-    populatePaymentSettings(saved);
+    populateStoreSettings(saved);
     showMessage('Tujuan pembayaran tersimpan dan akan ditampilkan di checkout pembeli.', 'success');
   } catch (error) {
     showMessage(`Tujuan pembayaran tidak tersimpan: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+contactSettingsForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearMessage();
+  const button = contactSettingsForm.querySelector('button[type="submit"]');
+  setBusy(button, true, 'Menyimpan…');
+  try {
+    const data = new FormData(contactSettingsForm);
+    const settings = Object.fromEntries([...contactSettingsForm.elements]
+      .filter((field) => field.name)
+      .map((field) => [field.name, String(data.get(field.name) || '').trim()]));
+    const saved = await backend.savePaymentSettings(settings);
+    populateContactSettings(saved);
+    showMessage('Kontak toko tersimpan dan tampil di bagian Hubungi pada toko.', 'success');
+  } catch (error) {
+    showMessage(`Kontak toko tidak tersimpan: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+document.querySelector('#category-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearMessage();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const label = form.elements.namedItem('name').value.trim();
+  if (!label) {
+    showMessage('Masukkan nama kategori terlebih dahulu.');
+    return;
+  }
+  if (getCategories().some((category) => category.label.toLocaleLowerCase('id') === label.toLocaleLowerCase('id'))) {
+    showMessage('Kategori tersebut sudah ada. Pilih kategori itu saat menambahkan produk.');
+    return;
+  }
+
+  setBusy(button, true, 'Menyimpan…');
+  try {
+    const nextCategories = [...customCategories, { id: `custom-${crypto.randomUUID()}`, label }];
+    const saved = await backend.savePaymentSettings({ custom_categories: nextCategories });
+    customCategories = normalizeCustomCategories(saved.custom_categories);
+    renderCategoryControls();
+    form.reset();
+    showMessage(`Kategori “${label}” ditambahkan. Kategori yang ada tidak diubah.`, 'success');
+  } catch (error) {
+    showMessage(`Kategori tidak tersimpan: ${error.message}`);
   } finally {
     setBusy(button, false);
   }

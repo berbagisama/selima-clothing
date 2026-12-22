@@ -99,13 +99,37 @@
         </form>
       </section>
 
+      <section class="contact-settings-panel" aria-labelledby="contact-settings-title">
+        <h2 id="contact-settings-title">Kontak toko</h2>
+        <p>Kontak yang diisi akan tampil di bagian Hubungi pada toko pembeli.</p>
+        <form id="contact-settings-form">
+          <div class="contact-fields">
+            <label>Nomor WhatsApp<input name="whatsapp_number" type="tel" inputmode="tel" maxlength="40" placeholder="+62…"></label>
+            <label>Nomor telepon<input name="phone_number" type="tel" inputmode="tel" maxlength="40" placeholder="+62…"></label>
+            <label>Nama akun Instagram<input name="instagram_handle" maxlength="80" placeholder="@namaakun"></label>
+            <label>Nama akun TikTok<input name="tiktok_handle" maxlength="80" placeholder="@namaakun"></label>
+            <label>Email toko<input name="contact_email" type="email" maxlength="160" placeholder="nama@domain.com"></label>
+          </div>
+          <div class="form-actions"><button class="primary-button compact-button" type="submit">Simpan kontak</button></div>
+        </form>
+      </section>
+
+      <section class="category-settings-panel" aria-labelledby="category-settings-title">
+        <h2 id="category-settings-title">Kategori toko</h2>
+        <p>Tambahkan kategori khusus sekali saja. Kategori dan subkategori yang sudah ada tidak diubah. Saat menambah produk, pilih kategori lalu isi subkategori baru atau yang sudah ada.</p>
+        <form id="category-form" class="category-form">
+          <label for="new-category-name">Nama kategori baru</label>
+          <input id="new-category-name" name="name" maxlength="60" required placeholder="Contoh: Outerwear">
+          <button class="secondary-button" type="submit">Tambah kategori</button>
+        </form>
+        <ul class="category-list" id="custom-category-list"></ul>
+      </section>
+
       <form class="new-product-panel" id="new-product-form" hidden>
         <h2>Produk baru</h2>
         <div class="new-product-fields">
           <label>Nama produk<input name="name" maxlength="120" required></label>
-          <label>Kategori<select name="category" required>
-            <option value="women">Wanita</option><option value="men">Pria</option><option value="accessories">Aksesori</option>
-          </select></label>
+          <label>Kategori<select id="new-product-category" name="category" required></select></label>
           <label>Subkategori<input name="subcategory" maxlength="50" placeholder="contoh: tops" required></label>
           <label>Label subkategori<input name="subcategory_label" maxlength="50" placeholder="contoh: Baju" required></label>
           <label>Harga (Rp)<input name="price" type="number" min="0" step="1000" required></label>
@@ -118,9 +142,7 @@
         <label class="sr-only" for="product-search">Cari produk</label>
         <input id="product-search" type="search" placeholder="Cari nama produk…">
         <label class="sr-only" for="category-filter">Filter kategori</label>
-        <select id="category-filter">
-          <option value="all">Semua kategori</option><option value="women">Wanita</option><option value="men">Pria</option><option value="accessories">Aksesori</option>
-        </select>
+        <select id="category-filter"></select>
         <label class="sr-only" for="stock-filter">Filter stok</label>
         <select id="stock-filter">
           <option value="all">Semua stok</option><option value="in">Tersedia</option><option value="low">Stok menipis (≤5)</option><option value="out">Stok habis</option><option value="hidden">Disembunyikan</option>

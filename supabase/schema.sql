@@ -1,7 +1,7 @@
 create table if not exists public.products (
   id text primary key,
   name text not null,
-  category text not null check (category in ('women', 'men', 'accessories')),
+  category text not null,
   subcategory text not null,
   subcategory_label text not null,
   price numeric(12, 2) not null check (price >= 0),
@@ -52,6 +52,12 @@ create table if not exists public.store_settings (
   qris_image_url text not null default '',
   qris_merchant_name text not null default '',
   payment_note text not null default '',
+  whatsapp_number text not null default '',
+  phone_number text not null default '',
+  instagram_handle text not null default '',
+  tiktok_handle text not null default '',
+  contact_email text not null default '',
+  custom_categories jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
 

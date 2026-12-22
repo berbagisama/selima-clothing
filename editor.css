@@ -56,6 +56,16 @@ h1 { font-size: clamp(48px, 7vw, 72px); }
 .qris-editor-preview img { width: 100%; height: 100%; object-fit: contain; }
 .payment-note-field { max-width: 650px; }
 .payment-note-field textarea { width: 100%; min-height: 68px; padding: 10px 11px; border: 1px solid var(--line); background: white; color: var(--ink); font: inherit; resize: vertical; }
+.contact-settings-panel, .category-settings-panel { margin: 0 0 24px; padding: 24px; border: 1px solid var(--line); background: white; }
+.contact-settings-panel h2, .category-settings-panel h2 { font-size: 32px; }
+.contact-settings-panel > p, .category-settings-panel > p { max-width: 760px; color: #6d6c65; font-size: 13px; line-height: 1.6; }
+.contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+.contact-fields label { display: grid; gap: 7px; color: #56554f; font-size: 11px; font-weight: 600; }
+.category-form { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(180px, 2fr) auto; align-items: end; gap: 10px; max-width: 680px; }
+.category-form label { font-size: 12px; font-weight: 600; }
+.category-form input { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid var(--line); }
+.category-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 16px 0 0; list-style: none; }
+.category-list li { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; }
 .new-product-panel { max-width: none; margin-bottom: 22px; }
 .new-product-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
 .new-product-fields label { display: grid; gap: 7px; }
@@ -92,6 +102,8 @@ h1 { font-size: clamp(48px, 7vw, 72px); }
   .catalog-tools { grid-template-columns: 1fr 1fr; }
   .catalog-tools input { grid-column: 1 / -1; }
   .new-product-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .category-form { grid-template-columns: 1fr; }
   .product-card { grid-template-columns: 100px 1fr; gap: 13px; padding: 12px; }
   .product-photo { width: 100px; height: 130px; }
   .product-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -104,4 +116,5 @@ h1 { font-size: clamp(48px, 7vw, 72px); }
   .product-photo { width: 100%; height: 230px; }
   .product-card-heading h2 { font-size: 25px; }
   .catalog-tools, .new-product-fields { grid-template-columns: 1fr; }
+  .contact-fields { grid-template-columns: 1fr; }
 }
