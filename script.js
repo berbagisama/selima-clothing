@@ -446,7 +446,9 @@ async function loadPaymentSettings() {
   } catch (error) {
     paymentSettings = null;
     paymentSettingsLoaded = true;
-    emptyState.textContent = `Metode pembayaran gagal dimuat (${error.message}). Silakan coba lagi nanti.`;
+    emptyState.textContent = /store_settings|schema cache/i.test(error.message)
+      ? 'Metode pembayaran toko belum disiapkan. Penjual perlu menyelesaikan konfigurasi pembayaran sebelum checkout. Jangan transfer sebelum metode tampil di sini.'
+      : 'Metode pembayaran toko tidak dapat dimuat. Silakan coba lagi nanti atau hubungi penjual sebelum membayar.';
   }
   updatePaymentOptions();
 }

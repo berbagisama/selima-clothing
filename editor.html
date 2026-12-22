@@ -62,6 +62,11 @@
       <section class="payment-settings-panel" aria-labelledby="payment-settings-title">
         <h2 id="payment-settings-title">Tujuan pembayaran</h2>
         <p>Isi rekening tujuan yang akan dilihat pembeli saat checkout. Informasi ini tampil untuk umum; gunakan hanya nomor akun dan QRIS yang memang boleh dibagikan.</p>
+        <p class="payment-migration-help" id="payment-migration-help" hidden>
+          Database belum memiliki tabel pengaturan pembayaran. Buka
+          <a href="https://github.com/berbagisama/selima-clothing/blob/main/supabase/payment-settings-migration.sql" target="_blank" rel="noreferrer">file migrasi SQL</a>,
+          jalankan seluruh isinya di Supabase → SQL Editor pada proyek toko ini, lalu muat ulang editor.
+        </p>
         <form id="payment-settings-form">
           <div class="payment-fields">
             <fieldset>

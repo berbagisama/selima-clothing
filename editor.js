@@ -135,7 +135,8 @@ async function enterDashboard(session) {
     await loadPaymentSettings();
   } catch (error) {
     populatePaymentSettings();
-    showMessage(`Pengaturan pembayaran tidak dapat dimuat. Pastikan migrasi supabase/payment-settings-migration.sql sudah dijalankan: ${error.message}`);
+    document.querySelector('#payment-migration-help').hidden = false;
+    showMessage(`Pengaturan pembayaran belum siap: ${error.message}`);
   }
 }
 
