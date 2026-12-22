@@ -36,6 +36,36 @@ const checkoutDialog = document.querySelector('#checkout-dialog');
 const toast = document.querySelector('#toast');
 let activeCategory = 'all';
 
+const fallbackPhotos = {
+  women: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85',
+  men: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=85',
+  accessories: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=85',
+};
+
+function makeImagePlaceholder(category) {
+  const shapes = {
+    women: '<path d="M245 190 190 235l-55 245h110l55-160 55 160h110l-55-245-55-45-55 35z"/>',
+    men: '<path d="m220 190-95 48-40 115 85 35 25-62v210h210V326l25 62 85-35-40-115-95-48-45 38h-70z"/>',
+    accessories: '<path d="M155 300h290l-22 235H177zm75 0v-45a70 70 0 0 1 140 0v45h-35v-45a35 35 0 0 0-70 0v45z"/>',
+  };
+  const color = category === 'accessories' ? '#9a8068' : category === 'men' ? '#66746d' : '#a58c86';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750"><rect width="600" height="750" fill="#e9e5dc"/><circle cx="300" cy="340" r="220" fill="#f3f0e8"/><g fill="${color}" stroke="#171714" stroke-width="8" stroke-linejoin="round">${shapes[category] || shapes.women}</g><text x="300" y="630" text-anchor="middle" fill="#171714" font-family="Arial,sans-serif" font-size="25" letter-spacing="7">SELIMA</text><text x="300" y="668" text-anchor="middle" fill="#66655f" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">IMAGE PREVIEW</text></svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+document.addEventListener('error', (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.dataset.category) return;
+  if (image.dataset.fallbackStage === 'photo') {
+    image.dataset.fallbackStage = 'illustration';
+    image.alt = 'Ilustrasi sementara produk Selima';
+    image.src = makeImagePlaceholder(image.dataset.category);
+    return;
+  }
+  image.dataset.fallbackStage = 'photo';
+  image.src = fallbackPhotos[image.dataset.category] || fallbackPhotos.women;
+}, true);
+
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add('show');
@@ -51,7 +81,7 @@ function renderProducts() {
     <article class="product-card">
       <div class="product-image">
         ${product.badge ? `<span class="badge">${product.badge}</span>` : ''}
-        <img src="${product.image}" alt="${product.alt}" loading="lazy">
+        <img src="${product.image}" alt="${product.alt}" data-category="${product.category}" loading="lazy">
         <button class="quick-add" type="button" data-add="${product.id}">Tambah ke tas</button>
       </div>
       <div class="product-info"><h3>${product.name}</h3><p>${money.format(product.price)}</p></div>
@@ -84,7 +114,7 @@ function renderCart() {
   document.querySelector('#bag-footer').hidden = items.length === 0;
   document.querySelector('#bag-items').innerHTML = items.map(({ product, quantity, size, key }) => `
     <article class="bag-item">
-      <img src="${product.image}" alt="" loading="lazy">
+      <img src="${product.image}" alt="" data-category="${product.category}" loading="lazy">
       <div class="bag-item-info">
         <h3>${product.name}</h3><p>${money.format(product.price)}</p>
         <p class="bag-size">Ukuran: <strong>${size === 'OS' ? 'One Size' : size}</strong></p>
