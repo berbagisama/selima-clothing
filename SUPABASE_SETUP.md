@@ -32,4 +32,10 @@ Toko publik membaca katalog dan stok dari Supabase. Halaman editor (`/editor.htm
 
 Editor dapat mengubah nama, kategori, deskripsi, harga, foto, label, jumlah stok, dan visibilitas produk; menambah atau menghapus produk; mencari serta memfilter katalog; dan menandai stok habis. Produk dengan stok `0` tetap dapat dilihat dengan label **Stok habis**, tetapi tidak dapat ditambahkan ke tas. Foto dapat diunggah sebagai JPG, PNG, atau WebP hingga 5 MB, atau menggunakan URL HTTPS.
 
-Checkout Selima masih demo dan tidak memproses pesanan atau pembayaran sungguhan.
+## Tujuan pembayaran
+
+Untuk proyek yang sudah menjalankan `supabase/schema.sql`, jalankan satu kali `supabase/payment-settings-migration.sql` di Supabase SQL Editor. Migration ini membuat satu baris pengaturan pembayaran dan RLS: semua orang dapat membaca rekening/QR yang dipublikasikan di checkout, tetapi hanya akun `seller` dapat menyimpan pengaturan.
+
+Di editor, isi nomor dan nama akun OVO/DANA, rekening bank, dan/atau unggah gambar QRIS. Untuk QRIS gunakan gambar statis resmi milik merchant (JPG, PNG, atau WebP, maksimal 5 MB). Informasi rekening dan gambar QRIS akan terlihat oleh semua pengunjung toko; jangan masukkan kredensial login, PIN, OTP, atau informasi rahasia. Setelah tersimpan, pembeli melihat metode yang sudah dikonfigurasi dan jumlah transfer dari keranjang.
+
+Checkout menampilkan instruksi transfer manual saja. Website belum mencatat pesanan, mengirim notifikasi ke penjual, memverifikasi pembayaran, atau mengurangi stok. Untuk transaksi sungguhan, konfirmasi ketersediaan dan pembayaran secara manual; integrasi payment gateway diperlukan untuk verifikasi otomatis.

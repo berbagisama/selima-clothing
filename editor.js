@@ -7,6 +7,7 @@ const productList = document.querySelector('#product-list');
 const productSearch = document.querySelector('#product-search');
 const categoryFilter = document.querySelector('#category-filter');
 const stockFilter = document.querySelector('#stock-filter');
+const paymentSettingsForm = document.querySelector('#payment-settings-form');
 let products = [];
 
 function escapeHtml(value) {
@@ -130,6 +131,12 @@ async function enterDashboard(session) {
   document.querySelector('#seller-email').textContent = session.user.email;
   document.querySelector('#seller-email').hidden = false;
   document.querySelector('#sign-out').hidden = false;
+  try {
+    await loadPaymentSettings();
+  } catch (error) {
+    populatePaymentSettings();
+    showMessage(`Pengaturan pembayaran tidak dapat dimuat. Pastikan migrasi supabase/payment-settings-migration.sql sudah dijalankan: ${error.message}`);
+  }
 }
 
 function mapSeedProduct(product) {
@@ -175,6 +182,99 @@ function updateLocalProduct(id, changes) {
   products = products.map((product) => product.id === id ? { ...product, ...changes } : product);
   renderProducts();
 }
+
+function showQrisPreview(url) {
+  const preview = document.querySelector('#qris-editor-preview');
+  if (!url) {
+    preview.replaceChildren();
+    preview.hidden = true;
+    return;
+  }
+  const image = document.createElement('img');
+  image.src = url;
+  image.alt = 'Pratinjau gambar QRIS';
+  preview.replaceChildren(image);
+  preview.hidden = false;
+}
+
+function populatePaymentSettings(settings = {}) {
+  for (const field of paymentSettingsForm.elements) {
+    if (field.name) field.value = settings[field.name] || '';
+  }
+  showQrisPreview(settings.qris_image_url || '');
+}
+
+async function loadPaymentSettings() {
+  const settings = await backend.getPaymentSettings();
+  populatePaymentSettings(settings || {});
+}
+
+function readPaymentSettingsForm() {
+  const data = new FormData(paymentSettingsForm);
+  const qrisImageUrl = String(data.get('qris_image_url') || '').trim();
+  if (qrisImageUrl && !/^https:\/\//i.test(qrisImageUrl)) {
+    throw new Error('URL gambar QRIS harus menggunakan HTTPS.');
+  }
+  return {
+    ovo_number: String(data.get('ovo_number') || '').trim(),
+    ovo_account_name: String(data.get('ovo_account_name') || '').trim(),
+    dana_number: String(data.get('dana_number') || '').trim(),
+    dana_account_name: String(data.get('dana_account_name') || '').trim(),
+    bank_name: String(data.get('bank_name') || '').trim(),
+    bank_account_number: String(data.get('bank_account_number') || '').trim(),
+    bank_account_name: String(data.get('bank_account_name') || '').trim(),
+    qris_image_url: qrisImageUrl,
+    qris_merchant_name: String(data.get('qris_merchant_name') || '').trim(),
+    payment_note: String(data.get('payment_note') || '').trim(),
+  };
+}
+
+paymentSettingsForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearMessage();
+  const button = paymentSettingsForm.querySelector('button[type="submit"]');
+  setBusy(button, true, 'Menyimpan…');
+  try {
+    const saved = await backend.savePaymentSettings(readPaymentSettingsForm());
+    populatePaymentSettings(saved);
+    showMessage('Tujuan pembayaran tersimpan dan akan ditampilkan di checkout pembeli.', 'success');
+  } catch (error) {
+    showMessage(`Tujuan pembayaran tidak tersimpan: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+document.querySelector('#qris-image-file').addEventListener('change', (event) => {
+  document.querySelector('#upload-qris-image').disabled = !event.currentTarget.files.length;
+});
+
+document.querySelector('#upload-qris-image').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  const file = document.querySelector('#qris-image-file').files[0];
+  if (!file) return;
+  clearMessage();
+  if (file.size > 5 * 1024 * 1024) {
+    showMessage('Ukuran gambar QRIS maksimal 5 MB.');
+    return;
+  }
+  setBusy(button, true, 'Mengunggah…');
+  try {
+    const imageUrl = await backend.uploadProductImage(file);
+    paymentSettingsForm.elements.namedItem('qris_image_url').value = imageUrl;
+    showQrisPreview(imageUrl);
+    showMessage('Gambar diunggah. Klik “Simpan tujuan pembayaran” agar QRIS tampil di checkout.', 'success');
+  } catch (error) {
+    showMessage(`Gambar QRIS gagal diunggah: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+paymentSettingsForm.elements.namedItem('qris_image_url').addEventListener('input', (event) => {
+  const url = event.currentTarget.value.trim();
+  if (!url || /^https:\/\//i.test(url)) showQrisPreview(url);
+});
 
 document.querySelector('#login-form').addEventListener('submit', async (event) => {
   event.preventDefault();

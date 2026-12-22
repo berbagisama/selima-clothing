@@ -110,6 +110,23 @@
     });
   }
 
+  async function getPaymentSettings() {
+    const rows = await request('/rest/v1/store_settings?select=*&id=eq.main', { token: config.anonKey });
+    return rows[0] || null;
+  }
+
+  async function savePaymentSettings(settings) {
+    const rows = await request('/rest/v1/store_settings?on_conflict=id', {
+      method: 'POST',
+      body: { id: 'main', ...settings, updated_at: new Date().toISOString() },
+      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    });
+    if (!Array.isArray(rows) || rows.length !== 1) {
+      throw new Error('Pengaturan tidak tersimpan. Periksa izin seller dan jalankan migrasi database.');
+    }
+    return rows[0];
+  }
+
   async function insertProducts(products) {
     return request('/rest/v1/products', {
       method: 'POST',
@@ -161,6 +178,8 @@
     signOut,
     getProducts,
     getStoreProducts,
+    getPaymentSettings,
+    savePaymentSettings,
     insertProducts,
     insertProduct,
     updateProduct,

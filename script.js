@@ -11,6 +11,8 @@ const toast = document.querySelector('#toast');
 let activeCategory = 'all';
 let activeSubcategory = 'all';
 let canPurchase = !window.SelimaBackend?.isConfigured();
+let paymentSettings = null;
+let paymentSettingsLoaded = false;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -285,37 +287,92 @@ document.querySelector('#footer-orders').addEventListener('click', (event) => {
 });
 
 document.querySelector('#start-checkout').addEventListener('click', () => {
-  document.querySelector('#checkout-total').textContent = money.format(cartTotal());
-  bagDialog.close(); checkoutDialog.showModal();
-});
-document.querySelector('#payment-method').addEventListener('change', (event) => {
-  document.querySelector('#qris-instructions').hidden = event.target.value !== 'qris';
-  document.querySelector('#bank-instructions').hidden = event.target.value !== 'bank';
-  document.querySelector('#cod-instructions').hidden = event.target.value !== 'cod';
-});
-
-function drawDemoQr() {
-  const grid = document.querySelector('#demo-qr'); const size = 21; const cells = [];
-  const inFinder = (x, y, left, top) => x >= left && x < left + 7 && y >= top && y < top + 7;
-  const finderOn = (x, y, left, top) => {
-    const dx = x - left; const dy = y - top;
-    return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
-  };
-  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const finder = [[0, 0], [size - 7, 0], [0, size - 7]].find(([left, top]) => inFinder(x, y, left, top));
-    const dark = finder ? finderOn(x, y, finder[0], finder[1]) : ((x * 7 + y * 11 + x * y) % 5 < 2);
-    cells.push(`<i class="${dark ? 'dark' : ''}"></i>`);
+  if (!paymentSettingsLoaded) {
+    showToast('Metode pembayaran masih dimuat. Coba lagi sebentar.');
+    return;
   }
-  grid.innerHTML = cells.join('');
+  document.querySelector('#checkout-total').textContent = money.format(cartTotal());
+  bagDialog.close();
+  updatePaymentInstructions();
+  checkoutDialog.showModal();
+});
+const paymentMethod = document.querySelector('#payment-method');
+paymentMethod.addEventListener('change', updatePaymentInstructions);
+
+function availablePaymentMethods(settings) {
+  return {
+    ovo: Boolean(settings?.ovo_number),
+    dana: Boolean(settings?.dana_number),
+    bank: Boolean(settings?.bank_name && settings?.bank_account_number),
+    qris: Boolean(settings?.qris_image_url && /^https:\/\//i.test(settings.qris_image_url)),
+  };
+}
+
+function renderPaymentDetails(method) {
+  if (!paymentSettings) return '';
+  const amount = `<p>Jumlah transfer: <strong>${money.format(cartTotal())}</strong></p>`;
+  const note = paymentSettings.payment_note
+    ? `<p>${escapeHtml(paymentSettings.payment_note)}</p>`
+    : '';
+  if (method === 'ovo') {
+    return `<strong>Transfer melalui OVO</strong><p>Nomor tujuan: <strong>${escapeHtml(paymentSettings.ovo_number)}</strong></p>${paymentSettings.ovo_account_name ? `<p>Nama pemilik: ${escapeHtml(paymentSettings.ovo_account_name)}</p>` : ''}${amount}${note}`;
+  }
+  if (method === 'dana') {
+    return `<strong>Transfer melalui DANA</strong><p>Nomor tujuan: <strong>${escapeHtml(paymentSettings.dana_number)}</strong></p>${paymentSettings.dana_account_name ? `<p>Nama pemilik: ${escapeHtml(paymentSettings.dana_account_name)}</p>` : ''}${amount}${note}`;
+  }
+  if (method === 'bank') {
+    return `<strong>Transfer mobile banking</strong><p>Bank: <strong>${escapeHtml(paymentSettings.bank_name)}</strong></p><p>Nomor rekening: <strong>${escapeHtml(paymentSettings.bank_account_number)}</strong></p>${paymentSettings.bank_account_name ? `<p>Nama pemilik: ${escapeHtml(paymentSettings.bank_account_name)}</p>` : ''}${amount}${note}`;
+  }
+  if (method === 'qris' && availablePaymentMethods(paymentSettings).qris) {
+    return `<strong>Scan QRIS${paymentSettings.qris_merchant_name ? ` · ${escapeHtml(paymentSettings.qris_merchant_name)}` : ''}</strong><img class="payment-qr-image" src="${escapeHtml(paymentSettings.qris_image_url)}" alt="QRIS pembayaran Selima">${amount}${note}`;
+  }
+  return '';
+}
+
+function updatePaymentInstructions() {
+  const selectedMethod = paymentMethod.value;
+  const details = renderPaymentDetails(selectedMethod);
+  const instructions = document.querySelector('#payment-instructions');
+  instructions.innerHTML = details;
+  instructions.hidden = !details;
+  const confirmationDetails = document.querySelector('#confirmation-payment-details');
+  if (!document.querySelector('#order-confirmation').hidden) confirmationDetails.innerHTML = details;
+}
+
+function updatePaymentOptions() {
+  const available = availablePaymentMethods(paymentSettings);
+  const labels = {
+    ovo: 'OVO',
+    dana: 'DANA',
+    bank: 'Mobile banking / transfer bank',
+    qris: 'QRIS',
+  };
+  for (const [method, enabled] of Object.entries(available)) {
+    const option = paymentMethod.querySelector(`[data-payment-option="${method}"]`);
+    option.disabled = !enabled;
+    option.textContent = enabled ? labels[method] : `${labels[method]} — belum diatur penjual`;
+  }
+  const hasMethods = Object.values(available).some(Boolean);
+  paymentMethod.disabled = !hasMethods;
+  document.querySelector('#show-payment-instructions').disabled = !hasMethods;
+  document.querySelector('#payment-methods-empty').hidden = hasMethods;
+  if (hasMethods && !available[paymentMethod.value]) {
+    paymentMethod.value = Object.keys(available).find((method) => available[method]);
+  }
+  updatePaymentInstructions();
 }
 
 document.querySelector('#checkout-form').addEventListener('submit', (event) => {
-  event.preventDefault(); if (cart.size === 0) return;
-  const name = document.querySelector('#customer-name').value.trim();
-  document.querySelector('#confirmation-copy').textContent = `Terima kasih, ${name}. Ini hanya simulasi checkout untuk ${money.format(cartTotal())}.`;
+  event.preventDefault();
+  if (cart.size === 0) return;
+  if (!renderPaymentDetails(paymentMethod.value)) {
+    showToast('Metode pembayaran ini belum disiapkan penjual.');
+    return;
+  }
+  document.querySelector('#confirmation-copy').textContent = `Transfer manual sebesar ${money.format(cartTotal())} menggunakan detail di bawah. Informasi ini bukan bukti pesanan atau konfirmasi pembayaran.`;
+  document.querySelector('#confirmation-payment-details').innerHTML = renderPaymentDetails(paymentMethod.value);
   document.querySelector('#checkout-form').hidden = true;
   document.querySelector('#order-confirmation').hidden = false;
-  cart.clear(); renderCart();
 });
 document.querySelectorAll('[data-close-dialog]').forEach((button) => button.addEventListener('click', () => {
   document.querySelector(`#${button.dataset.closeDialog}`).close();
@@ -327,7 +384,7 @@ checkoutDialog.addEventListener('close', () => {
   document.querySelector('#checkout-form').hidden = false;
   document.querySelector('#order-confirmation').hidden = true;
   document.querySelector('#checkout-form').reset();
-  document.querySelector('#payment-method').dispatchEvent(new Event('change'));
+  updatePaymentOptions();
 });
 document.querySelector('#newsletter-form').addEventListener('submit', (event) => {
   event.preventDefault(); document.querySelector('#email').value = '';
@@ -375,7 +432,26 @@ async function loadLiveCatalog() {
   renderProducts();
 }
 
+async function loadPaymentSettings() {
+  const emptyState = document.querySelector('#payment-methods-empty');
+  try {
+    if (!window.SelimaBackend?.isConfigured()) {
+      throw new Error('Toko belum tersambung ke layanan pembayaran.');
+    }
+    paymentSettings = await window.SelimaBackend.getPaymentSettings();
+    paymentSettingsLoaded = true;
+    emptyState.textContent = Object.values(availablePaymentMethods(paymentSettings)).some(Boolean)
+      ? 'Pilih cara pembayaran. Pastikan stok dan total biaya dengan penjual sebelum mentransfer.'
+      : 'Penjual belum mengatur metode pembayaran. Silakan hubungi penjual.';
+  } catch (error) {
+    paymentSettings = null;
+    paymentSettingsLoaded = true;
+    emptyState.textContent = `Metode pembayaran gagal dimuat (${error.message}). Silakan coba lagi nanti.`;
+  }
+  updatePaymentOptions();
+}
+
 if (products.length !== 130 || catalogGroups.length !== 13 || catalogGroups.some((group) => group.items.length !== 10)) {
   throw new Error('Katalog Selima harus memiliki 10 produk di setiap subkategori.');
 }
-drawDemoQr(); renderCart(); renderSubcategories(); renderProducts(); loadLiveCatalog();
+renderCart(); renderSubcategories(); renderProducts(); loadLiveCatalog(); loadPaymentSettings();

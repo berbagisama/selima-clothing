@@ -102,8 +102,8 @@
       </nav>
     </div>
     <div class="footer-accordions">
-      <details id="terms-info"><summary>Terms &amp; Conditions</summary><p>Website ini merupakan demo katalog. Harga, produk, nomor kontak, akun sosial, checkout, dan QRIS hanya contoh; tidak ada pesanan atau pembayaran sungguhan.</p></details>
-      <details id="payment-info"><summary>Payment Method</summary><p>Contoh metode: QRIS dummy, transfer bank simulasi, dan COD simulasi. QRIS pada website tidak dapat dipindai atau digunakan untuk transaksi.</p></details>
+      <details id="terms-info"><summary>Terms &amp; Conditions</summary><p>Informasi produk dan metode pembayaran dikelola penjual. Pembayaran yang ditampilkan adalah transfer manual; website tidak memproses atau memverifikasi pembayaran, menyimpan pesanan, maupun otomatis mengurangi stok.</p></details>
+      <details id="payment-info"><summary>Payment Method</summary><p>Pembeli dapat melihat tujuan OVO, DANA, mobile banking, atau QRIS yang dikonfigurasi penjual. Konfirmasi pembayaran dilakukan manual dengan penjual.</p></details>
       <details id="shipping-info"><summary>Shipment Method</summary><p>Contoh pengiriman: kurir reguler, kurir ekspres, atau ambil sendiri. Pilihan ini hanya informasi demo dan tidak membuat pengiriman nyata.</p></details>
       <details><summary>About Us</summary><p>Selima adalah contoh toko pakaian dan aksesori untuk memperlihatkan pengalaman belanja online.</p></details>
     </div>
@@ -125,18 +125,20 @@
   </dialog>
 
   <dialog class="store-dialog checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
-    <div class="dialog-header"><div><p class="eyebrow">Simulasi pesanan</p><h2 id="checkout-title">Pembayaran</h2></div><button class="icon-button" type="button" data-close-dialog="checkout-dialog" aria-label="Tutup pembayaran">×</button></div>
+    <div class="dialog-header"><div><p class="eyebrow">Transfer manual</p><h2 id="checkout-title">Pembayaran</h2></div><button class="icon-button" type="button" data-close-dialog="checkout-dialog" aria-label="Tutup pembayaran">×</button></div>
     <form id="checkout-form"><div class="checkout-summary"><span>Ringkasan belanja</span><strong id="checkout-total"></strong></div>
-      <label class="field-label" for="customer-name">Nama</label><input class="checkout-input" id="customer-name" name="name" autocomplete="name" required placeholder="Nama lengkap">
-      <label class="field-label" for="customer-email">Email</label><input class="checkout-input" id="customer-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com">
-      <label class="field-label" for="customer-address">Alamat pengiriman</label><textarea class="checkout-input" id="customer-address" name="address" autocomplete="street-address" required rows="2" placeholder="Alamat lengkap"></textarea>
-      <label class="field-label" for="payment-method">Metode pembayaran</label><select class="checkout-input" id="payment-method" name="payment" required><option value="qris">QRIS (contoh / dummy)</option><option value="bank">Transfer bank (simulasi)</option><option value="cod">Bayar di tempat / COD (simulasi)</option></select>
-      <div class="payment-instructions" id="qris-instructions"><strong>Contoh QRIS Selima</strong><div class="demo-qr-wrap"><div class="demo-qr" id="demo-qr" aria-hidden="true"></div><span class="demo-stamp">DEMO</span></div><p>QRIS ini hanya ilustrasi, tidak dapat dipindai atau digunakan untuk pembayaran sungguhan.</p></div>
-      <div class="payment-instructions" id="bank-instructions" hidden><strong>Contoh transfer bank</strong><p>Nomor rekening dan instruksi ini hanya simulasi. Jangan kirim uang.</p></div>
-      <div class="payment-instructions" id="cod-instructions" hidden><strong>Contoh bayar di tempat</strong><p>Opsi COD ini hanya simulasi dan tidak membuat pesanan sungguhan.</p></div>
-      <p class="demo-disclaimer">Demo saja — tidak ada pembayaran atau pesanan nyata yang diproses.</p><button class="primary-button checkout-button" type="submit">Buat pesanan contoh <span>→</span></button>
+      <label class="field-label" for="payment-method">Pilih metode pembayaran</label><select class="checkout-input" id="payment-method" name="payment" required disabled>
+        <option value="ovo" data-payment-option="ovo" disabled>OVO — belum diatur penjual</option>
+        <option value="dana" data-payment-option="dana" disabled>DANA — belum diatur penjual</option>
+        <option value="bank" data-payment-option="bank" disabled>Mobile banking — belum diatur penjual</option>
+        <option value="qris" data-payment-option="qris" disabled>QRIS — belum diatur penjual</option>
+      </select>
+      <div class="payment-instructions" id="payment-instructions" hidden></div>
+      <p class="demo-disclaimer" id="payment-methods-empty">Memuat metode pembayaran…</p>
+      <p class="demo-disclaimer">Pembayaran dilakukan manual. Website ini tidak memverifikasi transfer, menyimpan pesanan, atau mengurangi stok. Hubungi penjual untuk memastikan ketersediaan sebelum membayar.</p>
+      <button class="primary-button checkout-button" id="show-payment-instructions" type="submit" disabled>Lihat instruksi pembayaran <span>→</span></button>
     </form>
-    <div class="order-confirmation" id="order-confirmation" hidden role="status" aria-live="polite"><div class="confirmation-mark">✓</div><h3>Simulasi selesai!</h3><p id="confirmation-copy"></p><p class="demo-disclaimer">Ini hanya contoh tampilan. Tidak ada pembayaran atau pesanan yang dikirim.</p><button class="primary-button checkout-button" type="button" data-close-dialog="checkout-dialog">Kembali ke toko <span>→</span></button></div>
+    <div class="order-confirmation" id="order-confirmation" hidden role="status" aria-live="polite"><div class="confirmation-mark">i</div><h3>Instruksi pembayaran</h3><p id="confirmation-copy"></p><div class="payment-instructions" id="confirmation-payment-details"></div><p class="demo-disclaimer">Belum ada pesanan yang tercatat dan pembayaran tidak terverifikasi otomatis. Hubungi penjual dan konfirmasikan pembayaran sebelum menganggap pesanan berhasil.</p><button class="primary-button checkout-button" type="button" data-close-dialog="checkout-dialog">Kembali ke toko <span>→</span></button></div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
