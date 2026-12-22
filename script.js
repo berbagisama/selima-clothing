@@ -1,4 +1,4 @@
-const products = window.selimaProducts;
+let products = window.selimaProducts;
 const categoryNames = { all: 'Semua produk', women: 'Koleksi wanita', men: 'Koleksi pria', accessories: 'Aksesori' };
 const categoryLabels = { women: 'Wanita', men: 'Pria', accessories: 'Aksesori' };
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -10,6 +10,7 @@ const sizeDialog = document.querySelector('#size-dialog');
 const toast = document.querySelector('#toast');
 let activeCategory = 'all';
 let activeSubcategory = 'all';
+let canPurchase = !window.SelimaBackend?.isConfigured();
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -112,6 +113,14 @@ function productIllustration(product) {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
+function productImage(product) {
+  return product.imageUrl || productIllustration(product);
+}
+
+function isOutOfStock(product) {
+  return product.stockQuantity !== undefined && Number(product.stockQuantity) <= 0;
+}
+
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add('show');
@@ -137,7 +146,7 @@ function renderSubcategories() {
   strip.hidden = false;
   strip.innerHTML = options.map(([value, label]) => `
     <button class="subcategory-filter${activeSubcategory === value ? ' active' : ''}" type="button"
-      data-subcategory="${value}" aria-pressed="${activeSubcategory === value}">${label}</button>
+      data-subcategory="${escapeHtml(value)}" aria-pressed="${activeSubcategory === value}">${escapeHtml(label)}</button>
   `).join('');
 }
 
@@ -148,22 +157,26 @@ function renderProducts() {
     : products.find((product) => product.subcategory === activeSubcategory)?.subcategoryLabel || categoryNames[activeCategory];
   document.querySelector('#product-count').textContent = `${visible.length} produk`;
   productGrid.innerHTML = visible.map((product) => `
-    <article class="product-card">
+    <article class="product-card${isOutOfStock(product) ? ' product-out-of-stock' : ''}">
       <div class="product-image">
-        ${product.badge ? `<span class="badge">${product.badge}</span>` : ''}
-        <img src="${productIllustration(product)}" alt="Ilustrasi ${product.name}" loading="lazy">
-        <button class="quick-add" type="button" data-add="${product.id}">Tambah ke tas</button>
+        ${product.badge ? `<span class="badge">${escapeHtml(product.badge)}</span>` : ''}
+        ${isOutOfStock(product) ? '<span class="stock-badge">Stok habis</span>' : ''}
+        <img src="${escapeHtml(productImage(product))}" alt="${escapeHtml(product.alt || product.name)}" loading="lazy">
+        <button class="quick-add" type="button" data-add="${escapeHtml(product.id)}"
+          ${isOutOfStock(product) || !canPurchase ? 'disabled' : ''}>${isOutOfStock(product) ? 'Stok habis' : 'Tambah ke tas'}</button>
       </div>
-      <div class="product-info"><h3>${product.name}</h3><p>${money.format(product.price)}</p></div>
+      <div class="product-info"><h3>${escapeHtml(product.name)}</h3><p>${money.format(product.price)}</p></div>
       <div class="product-size-row">
         ${product.category === 'accessories'
           ? '<span class="one-size">One Size</span>'
-          : `<label class="sr-only" for="size-${product.id}">Pilih ukuran ${product.name}</label>
-             <select class="product-size" id="size-${product.id}" data-size-for="${product.id}" aria-label="Pilih ukuran ${product.name}">
+          : `<label class="sr-only" for="size-${escapeHtml(product.id)}">Pilih ukuran ${escapeHtml(product.name)}</label>
+             <select class="product-size" id="size-${escapeHtml(product.id)}" data-size-for="${escapeHtml(product.id)}" aria-label="Pilih ukuran ${escapeHtml(product.name)}">
                <option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option>
              </select><button class="inline-size-guide" type="button" data-open-size-guide>Bantuan ukuran</button>`}
       </div>
-      <p class="product-subcategory">${categoryLabels[product.category]} · ${product.subcategoryLabel}</p>
+      ${product.description ? `<p class="product-subcategory">${escapeHtml(product.description)}</p>` : ''}
+      <p class="product-subcategory">${escapeHtml(categoryLabels[product.category])} · ${escapeHtml(product.subcategoryLabel)}
+        ${product.stockQuantity !== undefined ? ` · Sisa ${product.stockQuantity}` : ''}</p>
     </article>
   `).join('');
 }
@@ -179,14 +192,14 @@ function renderCart() {
   document.querySelector('#bag-footer').hidden = items.length === 0;
   document.querySelector('#bag-items').innerHTML = items.map(({ product, quantity, size, key }) => `
     <article class="bag-item">
-      <img src="${productIllustration(product)}" alt="" loading="lazy">
-      <div class="bag-item-info"><h3>${product.name}</h3><p>${money.format(product.price)}</p>
+      <img src="${escapeHtml(productImage(product))}" alt="" loading="lazy">
+      <div class="bag-item-info"><h3>${escapeHtml(product.name)}</h3><p>${money.format(product.price)}</p>
         <p class="bag-size">Ukuran: <strong>${size === 'OS' ? 'One Size' : size}</strong></p>
-        <div class="quantity-controls" aria-label="Jumlah ${product.name}, ukuran ${size}">
-          <button type="button" data-quantity="${key}" data-change="-1" aria-label="Kurangi ${product.name}, ukuran ${size}">−</button>
+        <div class="quantity-controls" aria-label="Jumlah ${escapeHtml(product.name)}, ukuran ${escapeHtml(size)}">
+          <button type="button" data-quantity="${escapeHtml(key)}" data-change="-1" aria-label="Kurangi ${escapeHtml(product.name)}, ukuran ${escapeHtml(size)}">−</button>
           <span>${quantity}</span>
-          <button type="button" data-quantity="${key}" data-change="1" aria-label="Tambah ${product.name}, ukuran ${size}">+</button>
-          <button class="remove-item" type="button" data-remove="${key}">Hapus</button>
+          <button type="button" data-quantity="${escapeHtml(key)}" data-change="1" aria-label="Tambah ${escapeHtml(product.name)}, ukuran ${escapeHtml(size)}">+</button>
+          <button class="remove-item" type="button" data-remove="${escapeHtml(key)}">Hapus</button>
         </div>
       </div><strong>${money.format(product.price * quantity)}</strong>
     </article>
@@ -227,6 +240,14 @@ productGrid.addEventListener('click', (event) => {
   const size = sizeSelect ? sizeSelect.value : 'OS';
   const key = `${product.id}:${size}`;
   const item = cart.get(key) || { product, size, key, quantity: 0 };
+  if (!canPurchase) {
+    showToast('Katalog belum tersambung. Coba lagi setelah toko memuat stok terbaru.');
+    return;
+  }
+  if (product.stockQuantity !== undefined && item.quantity >= Number(product.stockQuantity)) {
+    showToast('Jumlah yang dipilih sudah mencapai stok tersedia.');
+    return;
+  }
   item.quantity += 1;
   cart.set(key, item);
   renderCart();
@@ -244,6 +265,12 @@ document.querySelector('#bag-items').addEventListener('click', (event) => {
   if (!quantityButton) return;
   const item = cart.get(quantityButton.dataset.quantity);
   if (!item) return;
+  if (Number(quantityButton.dataset.change) > 0
+      && item.product.stockQuantity !== undefined
+      && item.quantity >= Number(item.product.stockQuantity)) {
+    showToast('Jumlah yang dipilih sudah mencapai stok tersedia.');
+    return;
+  }
   item.quantity += Number(quantityButton.dataset.change);
   if (item.quantity <= 0) cart.delete(quantityButton.dataset.quantity);
   renderCart();
@@ -307,7 +334,48 @@ document.querySelector('#newsletter-form').addEventListener('submit', (event) =>
   showToast('Terima kasih sudah berlangganan!');
 });
 
+async function loadLiveCatalog() {
+  const status = document.querySelector('#catalog-status');
+  if (!window.SelimaBackend?.isConfigured()) return;
+
+  canPurchase = false;
+  status.hidden = false;
+  status.textContent = 'Memuat katalog dan ketersediaan stok terbaru…';
+  renderProducts();
+  try {
+    const records = await window.SelimaBackend.getStoreProducts();
+    products = records.map((record) => ({
+      id: record.id,
+      name: record.name,
+      category: record.category,
+      subcategory: record.subcategory,
+      subcategoryLabel: record.subcategory_label,
+      price: Number(record.price),
+      description: record.description || '',
+      imageSeed: Number(record.image_seed) || 1,
+      imageUrl: record.image_url || '',
+      alt: record.alt || record.name,
+      badge: record.badge || '',
+      stockQuantity: Number(record.stock_quantity),
+      isActive: record.is_active,
+    }));
+    canPurchase = true;
+    status.hidden = products.length > 0;
+    if (!products.length) {
+      status.textContent = 'Katalog live belum memiliki produk. Penjual dapat mengimpor produk awal dari editor.';
+      status.hidden = false;
+    }
+  } catch (error) {
+    products = window.selimaProducts;
+    canPurchase = false;
+    status.hidden = false;
+    status.textContent = `Katalog live gagal dimuat (${error.message}). Produk contoh ditampilkan dan tombol beli dinonaktifkan sampai koneksi pulih.`;
+  }
+  renderSubcategories();
+  renderProducts();
+}
+
 if (products.length !== 130 || catalogGroups.length !== 13 || catalogGroups.some((group) => group.items.length !== 10)) {
   throw new Error('Katalog Selima harus memiliki 10 produk di setiap subkategori.');
 }
-drawDemoQr(); renderSubcategories(); renderProducts(); renderCart();
+drawDemoQr(); renderCart(); renderSubcategories(); renderProducts(); loadLiveCatalog();

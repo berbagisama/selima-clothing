@@ -20,6 +20,7 @@
     <button class="bag-button" id="open-bag" type="button" aria-label="Buka keranjang belanja">Tas <span id="bag-count" aria-live="polite">0</span></button>
   </header>
 
+  <div class="catalog-status" id="catalog-status" role="status" aria-live="polite" hidden></div>
   <main>
     <section class="hero" id="new">
       <div class="hero-copy">
@@ -96,6 +97,9 @@
         <p>TikTok: <a href="https://tiktok.com/@selima.demo" target="_blank" rel="noreferrer">@selima.demo (dummy)</a></p>
         <p>Email: <a href="mailto:halo@selima.example">halo@selima.example (dummy)</a></p>
       </section>
+      <nav class="footer-column" aria-label="Area penjual">
+        <h2>Area penjual</h2><a href="editor.html">Masuk editor katalog</a>
+      </nav>
     </div>
     <div class="footer-accordions">
       <details id="terms-info"><summary>Terms &amp; Conditions</summary><p>Website ini merupakan demo katalog. Harga, produk, nomor kontak, akun sosial, checkout, dan QRIS hanya contoh; tidak ada pesanan atau pembayaran sungguhan.</p></details>
@@ -136,6 +140,8 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
   <script src="catalog-data.js"></script>
   <script src="script.js"></script>
 </body>

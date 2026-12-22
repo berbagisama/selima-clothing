@@ -1,0 +1,383 @@
+const backend = window.SelimaBackend;
+const message = document.querySelector('#editor-message');
+const setupNotice = document.querySelector('#setup-notice');
+const loginPanel = document.querySelector('#login-panel');
+const dashboard = document.querySelector('#dashboard');
+const productList = document.querySelector('#product-list');
+const productSearch = document.querySelector('#product-search');
+const categoryFilter = document.querySelector('#category-filter');
+const stockFilter = document.querySelector('#stock-filter');
+let products = [];
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]);
+}
+
+function showMessage(text, kind = 'error') {
+  message.textContent = text;
+  message.className = `notice ${kind === 'success' ? 'notice-success' : ''}`;
+  message.hidden = false;
+}
+
+function clearMessage() {
+  message.hidden = true;
+  message.textContent = '';
+}
+
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  if (busy && !button.dataset.busy) {
+    button.dataset.originalText = button.textContent;
+    button.textContent = label;
+    button.dataset.busy = 'true';
+  } else if (!busy && button.dataset.originalText) {
+    button.textContent = button.dataset.originalText;
+    delete button.dataset.originalText;
+    delete button.dataset.busy;
+  }
+}
+
+function requireSeller(session) {
+  if (session?.user?.app_metadata?.role !== 'seller') {
+    throw new Error('Akun ini belum diberi peran seller. Minta pemilik Supabase mengatur app_metadata.role = seller.');
+  }
+}
+
+function productStatus(product) {
+  if (!product.is_active) return { text: 'Disembunyikan', className: 'hidden' };
+  if (Number(product.stock_quantity) <= 0) return { text: 'Stok habis', className: 'out' };
+  return { text: `Tersedia · ${product.stock_quantity}`, className: '' };
+}
+
+function renderProducts() {
+  const search = productSearch.value.trim().toLocaleLowerCase('id');
+  const category = categoryFilter.value;
+  const stock = stockFilter.value;
+  const visible = products.filter((product) => {
+    const matchesText = !search || `${product.name} ${product.subcategory_label} ${product.description}`
+      .toLocaleLowerCase('id').includes(search);
+    const matchesCategory = category === 'all' || product.category === category;
+    const matchesStock = stock === 'all'
+      || (stock === 'in' && product.is_active && Number(product.stock_quantity) > 0)
+      || (stock === 'low' && product.is_active && Number(product.stock_quantity) > 0 && Number(product.stock_quantity) <= 5)
+      || (stock === 'out' && product.is_active && Number(product.stock_quantity) <= 0)
+      || (stock === 'hidden' && !product.is_active);
+    return matchesText && matchesCategory && matchesStock;
+  });
+  document.querySelector('#product-count').textContent = `${products.length} produk`;
+  document.querySelector('#empty-state').hidden = visible.length > 0;
+  productList.innerHTML = visible.map((product) => {
+    const status = productStatus(product);
+    const image = product.image_url
+      ? `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.alt || product.name)}" loading="lazy">`
+      : '<span>Belum ada foto</span>';
+    return `
+      <article class="product-card" data-product-card="${escapeHtml(product.id)}">
+        <div>
+          <div class="product-photo">${image}</div>
+          <div class="photo-tools">
+            <input type="url" name="image_url" aria-label="URL gambar ${escapeHtml(product.name)}"
+              placeholder="Tempel URL foto" value="${escapeHtml(product.image_url || '')}">
+            <button type="button" data-save-url>Simpan URL</button>
+            <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Unggah foto ${escapeHtml(product.name)}" data-image-file>
+            <button type="button" data-upload-image disabled>Unggah foto (maks. 5 MB)</button>
+          </div>
+        </div>
+        <div class="product-card-main">
+          <div class="product-card-heading"><h2>${escapeHtml(product.name)}</h2><span class="stock-badge ${status.className}">${status.text}</span></div>
+          <form class="product-form" data-product-form>
+            <div class="product-fields">
+              <label>Nama produk<input name="name" maxlength="120" required value="${escapeHtml(product.name)}"></label>
+              <label>Harga (Rp)<input name="price" type="number" min="0" step="1000" required value="${escapeHtml(product.price)}"></label>
+              <label>Sisa stok<input name="stock_quantity" type="number" min="0" step="1" required value="${escapeHtml(product.stock_quantity)}"></label>
+              <label>Kategori<select name="category">
+                <option value="women" ${product.category === 'women' ? 'selected' : ''}>Wanita</option>
+                <option value="men" ${product.category === 'men' ? 'selected' : ''}>Pria</option>
+                <option value="accessories" ${product.category === 'accessories' ? 'selected' : ''}>Aksesori</option>
+              </select></label>
+              <label>Subkategori<input name="subcategory" maxlength="50" required value="${escapeHtml(product.subcategory)}"></label>
+              <label>Label kategori<input name="subcategory_label" maxlength="50" required value="${escapeHtml(product.subcategory_label)}"></label>
+              <label class="wide">Deskripsi<textarea name="description" maxlength="500">${escapeHtml(product.description)}</textarea></label>
+              <label class="wide">Teks alternatif foto<input name="alt" maxlength="180" value="${escapeHtml(product.alt || '')}"></label>
+              <label>Label produk<input name="badge" maxlength="30" value="${escapeHtml(product.badge || '')}" placeholder="contoh: Baru"></label>
+              <label class="checkbox-field"><input name="is_active" type="checkbox" ${product.is_active ? 'checked' : ''}> Tampilkan di toko</label>
+            </div>
+            <div class="card-actions">
+              <button class="save-button" type="submit">Simpan perubahan</button>
+              <button type="button" data-mark-out ${Number(product.stock_quantity) <= 0 ? 'disabled' : ''}>Tandai stok habis</button>
+              <button class="danger-button" type="button" data-delete-product>Hapus produk</button>
+            </div>
+          </form>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+async function loadProducts() {
+  products = await backend.getProducts();
+  document.querySelector('#import-catalog').hidden = products.length > 0;
+  renderProducts();
+}
+
+async function enterDashboard(session) {
+  requireSeller(session);
+  await loadProducts();
+  loginPanel.hidden = true;
+  dashboard.hidden = false;
+  document.querySelector('#seller-email').textContent = session.user.email;
+  document.querySelector('#seller-email').hidden = false;
+  document.querySelector('#sign-out').hidden = false;
+}
+
+function mapSeedProduct(product) {
+  return {
+    id: product.id,
+    name: product.name,
+    category: product.category,
+    subcategory: product.subcategory,
+    subcategory_label: product.subcategoryLabel,
+    price: product.price,
+    description: '',
+    image_seed: product.imageSeed,
+    image_url: null,
+    alt: product.alt,
+    badge: product.badge || '',
+    stock_quantity: 0,
+    is_active: true,
+  };
+}
+
+function readProductForm(form) {
+  const data = new FormData(form);
+  const stock = Number(data.get('stock_quantity'));
+  const price = Number(data.get('price'));
+  if (!Number.isInteger(stock) || stock < 0) throw new Error('Stok harus berupa bilangan bulat nol atau lebih.');
+  if (!Number.isFinite(price) || price < 0) throw new Error('Harga harus berupa angka nol atau lebih.');
+  return {
+    name: String(data.get('name')).trim(),
+    price,
+    stock_quantity: stock,
+    category: data.get('category'),
+    subcategory: String(data.get('subcategory')).trim(),
+    subcategory_label: String(data.get('subcategory_label')).trim(),
+    description: String(data.get('description') || '').trim(),
+    alt: String(data.get('alt') || '').trim(),
+    badge: String(data.get('badge') || '').trim(),
+    is_active: data.get('is_active') === 'on',
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function updateLocalProduct(id, changes) {
+  products = products.map((product) => product.id === id ? { ...product, ...changes } : product);
+  renderProducts();
+}
+
+document.querySelector('#login-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearMessage();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  setBusy(button, true, 'Memeriksa…');
+  try {
+    const formData = new FormData(event.currentTarget);
+    const session = await backend.signIn(formData.get('email').trim(), formData.get('password'));
+    requireSeller(session);
+    await enterDashboard(session);
+    event.currentTarget.reset();
+  } catch (error) {
+    showMessage(error.message);
+    if (error.message.includes('peran seller')) {
+      try { await backend.signOut(); } catch { /* The role check already rejected this session. */ }
+    }
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+document.querySelector('#sign-out').addEventListener('click', async () => {
+  try {
+    await backend.signOut();
+    clearMessage();
+  } catch (error) {
+    showMessage(`Sesi dihapus dari browser, tetapi server tidak mengonfirmasi logout: ${error.message}`);
+  } finally {
+    dashboard.hidden = true;
+    loginPanel.hidden = false;
+    document.querySelector('#seller-email').hidden = true;
+    document.querySelector('#sign-out').hidden = true;
+  }
+});
+
+document.querySelector('#import-catalog').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  clearMessage();
+  setBusy(button, true, 'Mengimpor…');
+  try {
+    await backend.insertProducts(window.selimaProducts.map(mapSeedProduct));
+    await loadProducts();
+    showMessage('130 produk awal berhasil diimpor. Stok awal disetel 0; isi jumlah stok sebelum produk bisa dibeli.', 'success');
+  } catch (error) {
+    showMessage(`Impor gagal: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+document.querySelector('#show-new-product').addEventListener('click', () => {
+  const form = document.querySelector('#new-product-form');
+  form.hidden = !form.hidden;
+  if (!form.hidden) form.querySelector('[name="name"]').focus();
+});
+document.querySelector('#cancel-new-product').addEventListener('click', () => {
+  document.querySelector('#new-product-form').reset();
+  document.querySelector('#new-product-form').hidden = true;
+});
+
+document.querySelector('#new-product-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearMessage();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  setBusy(button, true, 'Menyimpan…');
+  try {
+    const data = new FormData(form);
+    const category = data.get('category');
+    const id = `custom-${crypto.randomUUID()}`;
+    const product = {
+      id,
+      name: String(data.get('name')).trim(),
+      category,
+      subcategory: String(data.get('subcategory')).trim(),
+      subcategory_label: String(data.get('subcategory_label')).trim(),
+      price: Number(data.get('price')),
+      description: '',
+      image_seed: Math.floor(Math.random() * 10000),
+      image_url: null,
+      alt: String(data.get('name')).trim(),
+      badge: '',
+      stock_quantity: Number(data.get('stock_quantity')),
+      is_active: true,
+    };
+    if (!Number.isFinite(product.price) || product.price < 0) throw new Error('Masukkan harga yang valid.');
+    if (!Number.isInteger(product.stock_quantity) || product.stock_quantity < 0) throw new Error('Stok harus bilangan bulat nol atau lebih.');
+    await backend.insertProduct(product);
+    await loadProducts();
+    form.reset();
+    form.hidden = true;
+    showMessage('Produk baru berhasil ditambahkan.', 'success');
+  } catch (error) {
+    showMessage(`Produk tidak tersimpan: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+productList.addEventListener('submit', async (event) => {
+  const form = event.target.closest('[data-product-form]');
+  if (!form) return;
+  event.preventDefault();
+  clearMessage();
+  const card = form.closest('[data-product-card]');
+  const button = form.querySelector('.save-button');
+  setBusy(button, true, 'Menyimpan…');
+  try {
+    const changes = readProductForm(form);
+    await backend.updateProduct(card.dataset.productCard, changes);
+    updateLocalProduct(card.dataset.productCard, changes);
+    showMessage('Perubahan produk tersimpan dan sudah tersambung ke toko.', 'success');
+  } catch (error) {
+    showMessage(`Perubahan tidak tersimpan: ${error.message}`);
+  } finally {
+    setBusy(button, false);
+  }
+});
+
+productList.addEventListener('click', async (event) => {
+  const card = event.target.closest('[data-product-card]');
+  if (!card) return;
+  const id = card.dataset.productCard;
+  clearMessage();
+  try {
+    if (event.target.closest('[data-save-url]')) {
+      const input = card.querySelector('[name="image_url"]');
+      const value = input.value.trim();
+      if (value && !/^https:\/\//i.test(value)) throw new Error('URL foto harus diawali https://.');
+      const button = event.target.closest('[data-save-url]');
+      setBusy(button, true, 'Menyimpan…');
+      const changes = { image_url: value || null, updated_at: new Date().toISOString() };
+      await backend.updateProduct(id, changes);
+      updateLocalProduct(id, changes);
+      showMessage('Foto produk diperbarui.', 'success');
+      return;
+    }
+    if (event.target.closest('[data-upload-image]')) {
+      const fileInput = card.querySelector('[data-image-file]');
+      const file = fileInput.files[0];
+      if (!file) throw new Error('Pilih file gambar terlebih dahulu.');
+      if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran foto maksimal 5 MB.');
+      const button = event.target.closest('[data-upload-image]');
+      setBusy(button, true, 'Mengunggah…');
+      const imageUrl = await backend.uploadProductImage(file);
+      const changes = { image_url: imageUrl, updated_at: new Date().toISOString() };
+      await backend.updateProduct(id, changes);
+      updateLocalProduct(id, changes);
+      showMessage('Foto berhasil diunggah dan diperbarui di toko.', 'success');
+      return;
+    }
+    if (event.target.closest('[data-mark-out]')) {
+      await backend.updateProduct(id, { stock_quantity: 0, updated_at: new Date().toISOString() });
+      updateLocalProduct(id, { stock_quantity: 0 });
+      showMessage('Stok disetel habis; tombol beli di toko dinonaktifkan.', 'success');
+      return;
+    }
+    if (event.target.closest('[data-delete-product]')) {
+      const product = products.find((item) => item.id === id);
+      if (!window.confirm(`Hapus "${product?.name || 'produk ini'}" dari katalog?`)) return;
+      await backend.deleteProduct(id);
+      products = products.filter((item) => item.id !== id);
+      renderProducts();
+      showMessage('Produk dihapus dari katalog.', 'success');
+    }
+  } catch (error) {
+    showMessage(`Aksi gagal: ${error.message}`);
+  } finally {
+    const pending = card.querySelector('button[disabled][data-busy]');
+    if (pending) setBusy(pending, false);
+  }
+});
+
+productList.addEventListener('change', (event) => {
+  const fileInput = event.target.closest('[data-image-file]');
+  if (!fileInput) return;
+  const uploadButton = fileInput.closest('.photo-tools').querySelector('[data-upload-image]');
+  uploadButton.disabled = !fileInput.files.length;
+});
+
+for (const control of [productSearch, categoryFilter, stockFilter]) {
+  control.addEventListener('input', renderProducts);
+  control.addEventListener('change', renderProducts);
+}
+
+async function initializeEditor() {
+  if (!backend.isConfigured()) {
+    setupNotice.hidden = false;
+    loginPanel.hidden = true;
+    dashboard.hidden = true;
+    return;
+  }
+  try {
+    const session = await backend.getSession();
+    if (!session) return;
+    await enterDashboard(session);
+  } catch (error) {
+    if (error.message.includes('peran seller')) {
+      try { await backend.signOut(); } catch { /* The role check already rejected this session. */ }
+    }
+    showMessage(`Editor belum dapat dimuat: ${error.message}`);
+  }
+}
+
+initializeEditor();

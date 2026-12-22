@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Editor katalog Selima untuk penjual.">
+  <meta name="theme-color" content="#162d55">
+  <title>Editor Penjual | Selima</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="editor-header">
+    <a class="brand" href="index.html">SELIMA</a>
+    <div class="header-actions">
+      <a href="index.html">Lihat toko ↗</a>
+      <span id="seller-email" hidden></span>
+      <button id="sign-out" type="button" hidden>Keluar</button>
+    </div>
+  </header>
+
+  <main class="editor-main">
+    <section class="page-heading">
+      <p class="eyebrow">Area penjual</p>
+      <h1>Editor katalog</h1>
+      <p>Kelola foto, informasi, harga, visibilitas, dan persediaan produk yang tampil di toko.</p>
+    </section>
+
+    <div class="notice notice-info" id="setup-notice" hidden>
+      Editor belum tersambung ke database. Lengkapi URL dan anon key Supabase di
+      <code>supabase-config.js</code>, lalu jalankan <code>supabase/schema.sql</code>.
+      Jangan pernah memasukkan service role key ke website.
+    </div>
+    <div class="notice" id="editor-message" role="status" aria-live="polite" hidden></div>
+
+    <section class="login-panel" id="login-panel">
+      <h2>Masuk sebagai penjual</h2>
+      <p>Akun penjual harus dibuat oleh pemilik proyek Supabase. Registrasi publik tidak tersedia.</p>
+      <form id="login-form">
+        <label for="seller-email-input">Email</label>
+        <input id="seller-email-input" name="email" type="email" autocomplete="username" required>
+        <label for="seller-password">Kata sandi</label>
+        <input id="seller-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary-button" type="submit">Masuk <span>→</span></button>
+      </form>
+    </section>
+
+    <section class="dashboard" id="dashboard" hidden>
+      <div class="toolbar">
+        <div>
+          <strong id="product-count">0 produk</strong>
+          <p>Perubahan tersimpan langsung ke katalog toko.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button class="secondary-button" id="import-catalog" type="button" hidden>Impor 130 produk awal</button>
+          <button class="primary-button compact-button" id="show-new-product" type="button">Tambah produk <span>+</span></button>
+        </div>
+      </div>
+
+      <form class="new-product-panel" id="new-product-form" hidden>
+        <h2>Produk baru</h2>
+        <div class="new-product-fields">
+          <label>Nama produk<input name="name" maxlength="120" required></label>
+          <label>Kategori<select name="category" required>
+            <option value="women">Wanita</option><option value="men">Pria</option><option value="accessories">Aksesori</option>
+          </select></label>
+          <label>Subkategori<input name="subcategory" maxlength="50" placeholder="contoh: tops" required></label>
+          <label>Label subkategori<input name="subcategory_label" maxlength="50" placeholder="contoh: Baju" required></label>
+          <label>Harga (Rp)<input name="price" type="number" min="0" step="1000" required></label>
+          <label>Stok awal<input name="stock_quantity" type="number" min="0" step="1" value="0" required></label>
+        </div>
+        <div class="form-actions"><button class="secondary-button" id="cancel-new-product" type="button">Batal</button><button class="primary-button compact-button" type="submit">Simpan produk</button></div>
+      </form>
+
+      <div class="catalog-tools">
+        <label class="sr-only" for="product-search">Cari produk</label>
+        <input id="product-search" type="search" placeholder="Cari nama produk…">
+        <label class="sr-only" for="category-filter">Filter kategori</label>
+        <select id="category-filter">
+          <option value="all">Semua kategori</option><option value="women">Wanita</option><option value="men">Pria</option><option value="accessories">Aksesori</option>
+        </select>
+        <label class="sr-only" for="stock-filter">Filter stok</label>
+        <select id="stock-filter">
+          <option value="all">Semua stok</option><option value="in">Tersedia</option><option value="low">Stok menipis (≤5)</option><option value="out">Stok habis</option><option value="hidden">Disembunyikan</option>
+        </select>
+      </div>
+      <div class="product-list" id="product-list"></div>
+      <p class="empty-state" id="empty-state" hidden>Tidak ada produk yang cocok dengan filter.</p>
+    </section>
+  </main>
+
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="catalog-data.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
